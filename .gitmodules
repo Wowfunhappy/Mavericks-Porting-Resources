@@ -1,0 +1,6 @@
+[submodule "recaulk"]
+	path = recaulk
+	url = https://github.com/Mavergreen/recaulk
+[submodule "shipyard"]
+	path = shipyard
+	url = https://github.com/Mavergreen/shipyard
