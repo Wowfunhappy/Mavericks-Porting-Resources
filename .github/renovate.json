@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>Mavergreen/shipyard"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the MacPorts macports-legacy-support pin (REF + commit DIGEST). Renovate moves REF and DIGEST together; the pins bot writes TARBALL_SHA256 on the Renovate branch.",
+      "managerFilePatterns": ["/^components/macports-legacy-support/version$/"],
+      "matchStrings": ["REPO=(?<packageName>\\S+?)\\.git\\s+REF=(?<currentValue>\\S+)\\s+DIGEST=(?<currentDigest>[0-9a-f]{40})"],
+      "depNameTemplate": "macports/macports-legacy-support",
+      "datasourceTemplate": "git-refs",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the drydock release whose drydock-macho-rewrite renames the back-fills behind the forwarding layer.",
+      "managerFilePatterns": ["/^components/drydock/version$/"],
+      "matchStrings": ["^(?<currentValue>.+?)\\s*$"],
+      "depNameTemplate": "Mavergreen/drydock",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Mavergreen cctools, whose ld64 -kext links RecaulkKPI.kext: a Mavergreen/cctools release tag, bare. Not a release input (INGREDIENTS.md, release-input).",
+      "managerFilePatterns": ["/^components/cctools/version$/"],
+      "matchStrings": ["^(?<currentValue>\\S+)\\s*$"],
+      "depNameTemplate": "Mavergreen/cctools",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-mavericks\\.(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "The clang22 toolchain that builds Recaulk: a Mavergreen/clang-22 release tag, bare. Not a release input (INGREDIENTS.md, release-input).",
+      "managerFilePatterns": ["/^components/clang22/version$/"],
+      "matchStrings": ["^(?<currentValue>\\S+)\\s*$"],
+      "depNameTemplate": "Mavergreen/clang-22",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-mavericks\\.(?<build>\\d+)$"
+    }
+  ],
+  "gitIgnoredAuthors": ["342268518+mavergreen-pins-bot[bot]@users.noreply.github.com", "41898282+github-actions[bot]@users.noreply.github.com"],
+  "packageRules": [
+    {
+      "description": "Renovate moves REF and DIGEST of the MacPorts pin but cannot compute the SHA-256 of GitHub's tarball of that commit; the pins bot (.github/workflows/pins-bot.yml) writes TARBALL_SHA256 on the branch.",
+      "matchDepNames": ["macports/macports-legacy-support"],
+      "prBodyNotes": ["The MacPorts tarball's SHA-256 is written on this branch by .github/workflows/pins-bot.yml. If that bot failed, run `sh build/pin-source-tarball.sh` on this branch and commit components/macports-legacy-support/version."]
+    }
+  ]
+}

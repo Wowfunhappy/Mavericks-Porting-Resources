@@ -1,0 +1,767 @@
+{
+  "schema": 1,
+  "sdk": "MacOSX10.9",
+  "sdk_archive_sha256": "fcf88ce8ff0dd3248b97f4eb81c7909f2cc786725de277f4d05a2b935cc49de0",
+  "recipes": [
+    {
+      "id": "foundation-array-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSArray.h",
+      "sha256": "62c14ca4c2ab6fc0194328585cce9d18aab0b65338bd0aab2146ad9b0053c585",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSArray.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSArray : NSObject",
+          "new": "@interface NSArray<__covariant ObjectType> : NSObject"
+        },
+        {
+          "old": "@interface NSMutableArray : NSArray",
+          "new": "@interface NSMutableArray<ObjectType> : NSArray<ObjectType>"
+        }
+      ]
+    },
+    {
+      "id": "foundation-array-generics-v2",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSArray.h",
+      "sha256": "62c14ca4c2ab6fc0194328585cce9d18aab0b65338bd0aab2146ad9b0053c585",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSArray.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSArray : NSObject",
+          "new": "@interface NSArray<__covariant ObjectType> : NSObject"
+        },
+        {
+          "old": "@interface NSMutableArray : NSArray",
+          "new": "@interface NSMutableArray<ObjectType> : NSArray<ObjectType>"
+        },
+        {
+          "old": "- (id)objectAtIndex:(NSUInteger)index;",
+          "new": "- (ObjectType)objectAtIndex:(NSUInteger)index;"
+        },
+        {
+          "old": "- (id)firstObject NS_AVAILABLE(10_6, 4_0);",
+          "new": "- (ObjectType)firstObject NS_AVAILABLE(10_6, 4_0);"
+        },
+        {
+          "old": "- (id)lastObject;",
+          "new": "- (ObjectType)lastObject;"
+        },
+        {
+          "old": "- (id)objectAtIndexedSubscript:(NSUInteger)idx NS_AVAILABLE(10_8, 6_0);",
+          "new": "- (ObjectType)objectAtIndexedSubscript:(NSUInteger)idx NS_AVAILABLE(10_8, 6_0);"
+        },
+        {
+          "old": "@interface NSArray (NSExtendedArray)",
+          "new": "@interface NSArray<ObjectType> (NSExtendedArray)"
+        }
+      ]
+    },
+    {
+      "id": "foundation-dictionary-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSDictionary.h",
+      "sha256": "5bbee99d8cf92f75cf7ce8abce6f0c249fb16e0a753c5c518ee2e013305c4a57",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSDictionary.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSDictionary : NSObject",
+          "new": "@interface NSDictionary<__covariant KeyType, __covariant ObjectType> : NSObject"
+        },
+        {
+          "old": "@interface NSMutableDictionary : NSDictionary",
+          "new": "@interface NSMutableDictionary<KeyType, ObjectType> : NSDictionary<KeyType, ObjectType>"
+        }
+      ]
+    },
+    {
+      "id": "foundation-set-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSSet.h",
+      "sha256": "28763a32fbbf928fcf525fd7e76d7f611646036e95a1e7286a1787c7f51f2430",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSSet.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSSet : NSObject",
+          "new": "@interface NSSet<__covariant ObjectType> : NSObject"
+        },
+        {
+          "old": "@interface NSMutableSet : NSSet",
+          "new": "@interface NSMutableSet<ObjectType> : NSSet<ObjectType>"
+        },
+        {
+          "old": "@interface NSCountedSet : NSMutableSet",
+          "new": "@interface NSCountedSet<ObjectType> : NSMutableSet<ObjectType>"
+        }
+      ]
+    },
+    {
+      "id": "foundation-orderedset-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSOrderedSet.h",
+      "sha256": "aa50b727eed7368d0b7d75a801db086931a5e48328e56d45f9887da93bcb8f91",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSOrderedSet.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSOrderedSet : NSObject",
+          "new": "@interface NSOrderedSet<__covariant ObjectType> : NSObject"
+        },
+        {
+          "old": "@interface NSMutableOrderedSet : NSOrderedSet",
+          "new": "@interface NSMutableOrderedSet<ObjectType> : NSOrderedSet<ObjectType>"
+        }
+      ]
+    },
+    {
+      "id": "foundation-maptable-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSMapTable.h",
+      "sha256": "23d034631f2dafaa8c8a568eac3c786ec1f2e80205994f99cbe88e6343b58659",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSMapTable.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSMapTable : NSObject",
+          "new": "@interface NSMapTable<KeyType, ObjectType> : NSObject"
+        }
+      ]
+    },
+    {
+      "id": "foundation-enumerator-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSEnumerator.h",
+      "sha256": "329db4c5483057f2dcd536dd450cf81b87df4503d029a56a35bbb73410953953",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSEnumerator.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSEnumerator : NSObject",
+          "new": "@interface NSEnumerator<ObjectType> : NSObject"
+        }
+      ]
+    },
+    {
+      "id": "foundation-directoryenumerator-generics-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSFileManager.h",
+      "sha256": "f8012746cc99d4fb8a2dad36e070ad2fb3432385abd67ef3bbd93539bfc3e6df",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSFileManager.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSDirectoryEnumerator : NSEnumerator",
+          "new": "@interface NSDirectoryEnumerator<ObjectType> : NSEnumerator<ObjectType>"
+        }
+      ]
+    },
+    {
+      "id": "foundation-objcruntime-macros-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSObjCRuntime.h",
+      "sha256": "1e9034bc346e2b831197a699b3ae64588cc00be0fd9334d2a58a5f0dfe4078cf",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h"
+      ],
+      "replacements": [
+        {
+          "old": "#define NS_UNAVAILABLE UNAVAILABLE_ATTRIBUTE",
+          "new": "#define NS_UNAVAILABLE UNAVAILABLE_ATTRIBUTE\n\n/* Recaulk: declared from the 10.10/10.11 SDK so newer sources compile against 10.9. */\n#if !defined(NS_DESIGNATED_INITIALIZER)\n#if __has_attribute(objc_designated_initializer)\n#define NS_DESIGNATED_INITIALIZER __attribute__((objc_designated_initializer))\n#else\n#define NS_DESIGNATED_INITIALIZER\n#endif\n#endif\n#if !defined(NS_ASSUME_NONNULL_BEGIN)\n#define NS_ASSUME_NONNULL_BEGIN _Pragma(\"clang assume_nonnull begin\")\n#define NS_ASSUME_NONNULL_END _Pragma(\"clang assume_nonnull end\")\n#endif"
+        }
+      ]
+    },
+    {
+      "id": "appkit-view-properties-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSView.h",
+      "sha256": "e02f732aaf4f655a21f9c6130796f7aa6ad8eaf5ad774370062b0cc8b7a2c108",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSView.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (void)setHidden:(BOOL)flag;\n- (BOOL)isHidden;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isHidden) BOOL hidden;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-control-properties-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSControl.h",
+      "sha256": "b38aae56a8bb9c10649fbd1bcd4e002be6241ebbf9b7d2ea561f1c3a4ed95432",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSControl.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isContinuous;\n- (void)setContinuous:(BOOL)flag;\n- (BOOL)isEnabled;\n- (void)setEnabled:(BOOL)flag;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isContinuous) BOOL continuous;\n@property (getter=isEnabled) BOOL enabled;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-cell-properties-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSCell.h",
+      "sha256": "b44392f3a430fae14972160cc6965b96b34aa826cb732e36129271746389eb54",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSCell.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isHighlighted;\n- (void)setHighlighted:(BOOL)flag;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isHighlighted) BOOL highlighted;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-textfield-properties-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSTextField.h",
+      "sha256": "1787a08c831151b22c3605a675a7bf02859b2bf0efb6616293fd4ca5651a4632",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSTextField.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isBordered;\n- (void)setBordered:(BOOL)flag;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isBordered) BOOL bordered;"
+        },
+        {
+          "old": "- (BOOL)isEditable;\n- (void)setEditable:(BOOL)flag;\n- (BOOL)isSelectable;\n- (void)setSelectable:(BOOL)flag;",
+          "new": "@property (getter=isEditable) BOOL editable;\n@property (getter=isSelectable) BOOL selectable;\n/* 10.10: on 10.9 only NSTextFieldCell has it; callers check respondsToSelector: first. */\n@property (copy) NSString *placeholderString __attribute__((availability(macosx,introduced=10.10)));"
+        }
+      ]
+    },
+    {
+      "id": "appkit-windowcontroller-properties-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSWindowController.h",
+      "sha256": "cd4bbf0032a9c521163eb347523df67aa3db2057c868df72c179d2834c9812bb",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSWindowController.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isWindowLoaded;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (readonly, getter=isWindowLoaded) BOOL windowLoaded;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-event-stage-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSEvent.h",
+      "sha256": "484b535edeef7fb4cff4a3f95730b052588a29a230fb35343840975b3e7a0227",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSEvent.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (NSEventPhase)phase NS_AVAILABLE_MAC(10_7);",
+          "new": "- (NSEventPhase)phase NS_AVAILABLE_MAC(10_7);\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10.3, Force Touch: callers check respondsToSelector:@selector(stage) first. */\n@property (readonly) NSInteger stage __attribute__((availability(macosx,introduced=10.10.3)));"
+        }
+      ]
+    },
+    {
+      "id": "appkit-window-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSWindow.h",
+      "sha256": "677557c70c2cdb6ade4ce7dd9ba642544d3661a1e774ee61226204953b4a6743",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSWindow : NSResponder",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\ntypedef NSUInteger NSWindowStyleMask;\n@class NSTitlebarAccessoryViewController;\n\n@interface NSWindow : NSResponder"
+        },
+        {
+          "old": "+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;",
+          "new": "/* Recaulk: 10.10; callers check respondsToSelector: first. */\n- (void)addTitlebarAccessoryViewController:(NSTitlebarAccessoryViewController *)childViewController __attribute__((availability(macosx,introduced=10.10)));\n\n+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-titlebar-accessory-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSViewController.h",
+      "sha256": "191a0a11524f025f89e643f14d73e8115d3cf97901aa8337f8f1d8fe916de0b7",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSViewController.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (void)discardEditing;\n\n@end",
+          "new": "- (void)discardEditing;\n\n@end\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n#import <AppKit/NSLayoutConstraint.h>\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface NSTitlebarAccessoryViewController : NSViewController\n@property NSLayoutAttribute layoutAttribute;\n@property CGFloat fullScreenMinHeight;\n@end"
+        }
+      ]
+    },
+    {
+      "id": "appkit-searchfield-delegate-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSSearchField.h",
+      "sha256": "6061f80fd7bca464410c4292352e9ef3e285ede12359120abd886502c0f2705b",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSSearchField.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSSearchField : NSTextField {",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@protocol NSSearchFieldDelegate <NSTextFieldDelegate>\n@end\n\n@interface NSSearchField : NSTextField {"
+        }
+      ]
+    },
+    {
+      "id": "appkit-textalignment-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSText.h",
+      "sha256": "60394ce6077b412f5439b2924dd61a460ba2a150b4b17f005c356a33af0183ee",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSText.h"
+      ],
+      "replacements": [
+        {
+          "old": "typedef NSUInteger NSTextAlignment;",
+          "new": "typedef NSUInteger NSTextAlignment;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.11 names, with AppKit's values (not UIKit's). */\nenum {\n    NSTextAlignmentLeft = NSLeftTextAlignment,\n    NSTextAlignmentRight = NSRightTextAlignment,\n    NSTextAlignmentCenter = NSCenterTextAlignment,\n    NSTextAlignmentJustified = NSJustifiedTextAlignment,\n    NSTextAlignmentNatural = NSNaturalTextAlignment\n};"
+        }
+      ]
+    },
+    {
+      "id": "foundation-rectedge-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSGeometry.h",
+      "sha256": "e6a48d99f0987072bb43dd3d4f8be7c7f9ce62f385459359c2f8b17198d85bc1",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSGeometry.h"
+      ],
+      "replacements": [
+        {
+          "old": "typedef NSUInteger NSRectEdge;",
+          "new": "typedef NSUInteger NSRectEdge;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\nenum {\n    NSRectEdgeMinX = NSMinXEdge,\n    NSRectEdgeMinY = NSMinYEdge,\n    NSRectEdgeMaxX = NSMaxXEdge,\n    NSRectEdgeMaxY = NSMaxYEdge\n};"
+        }
+      ]
+    },
+    {
+      "id": "webkit-wkwebview-v1",
+      "header": "System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebKit.h",
+      "sha256": "841dbef8ed84dbdbe7d03e794fcd4cd2d751b68e2c1becf0550558847fa97081",
+      "aliases": [
+        "System/Library/Frameworks/WebKit.framework/Headers/WebKit.h"
+      ],
+      "replacements": [
+        {
+          "old": "#import <WebKit/WebView.h>",
+          "new": "#import <WebKit/WebView.h>\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* WebKit2 (10.10+): only what callers that look it up at run time use. */\n@class WKNavigation;\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface WKPreferences : NSObject <NSCoding>\n@property (nonatomic) BOOL javaEnabled;\n@property (nonatomic) BOOL javaScriptEnabled;\n@property (nonatomic) BOOL javaScriptCanOpenWindowsAutomatically;\n@end\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface WKProcessPool : NSObject <NSCoding>\n@end\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface WKUserContentController : NSObject <NSCoding>\n@end\n__attribute__((availability(macosx,introduced=10.11), weak_import))\n@interface WKWebsiteDataStore : NSObject\n+ (WKWebsiteDataStore *)defaultDataStore;\n@end\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface WKWebViewConfiguration : NSObject <NSCoding, NSCopying>\n@property (nonatomic, strong) WKProcessPool *processPool;\n@property (nonatomic, strong) WKPreferences *preferences;\n@property (nonatomic, strong) WKUserContentController *userContentController;\n@property (nonatomic, strong) WKWebsiteDataStore *websiteDataStore __attribute__((availability(macosx,introduced=10.11)));\n@property (nonatomic, copy) NSString *applicationNameForUserAgent __attribute__((availability(macosx,introduced=10.11)));\n@end\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface WKWebView : NSView\n- (instancetype)initWithFrame:(CGRect)frame configuration:(WKWebViewConfiguration *)configuration;\n@property (nonatomic, readonly, copy) NSURL *URL;\n- (WKNavigation *)loadRequest:(NSURLRequest *)request;\n- (WKNavigation *)loadHTMLString:(NSString *)string baseURL:(NSURL *)baseURL;\n- (void)stopLoading;\n@end"
+        }
+      ]
+    },
+    {
+      "id": "launchservices-default-app-v1",
+      "header": "System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Versions/A/Headers/LSInfo.h",
+      "sha256": "713906f8cbce353a1e5ee7a6fee0584dccabb3655b9787bb834f704764ee01f6",
+      "aliases": [
+        "System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LSInfo.h"
+      ],
+      "replacements": [
+        {
+          "old": "#pragma pack(pop)",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10: callers check that the function is present first. */\nextern CFURLRef LSCopyDefaultApplicationURLForURL(CFURLRef inURL, LSRolesMask inRoleMask, CFErrorRef *outError) __attribute__((availability(macosx,introduced=10.10)));\n\n#pragma pack(pop)"
+        }
+      ]
+    },
+    {
+      "id": "launchservices-default-app-v2",
+      "header": "System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Versions/A/Headers/LSInfo.h",
+      "sha256": "713906f8cbce353a1e5ee7a6fee0584dccabb3655b9787bb834f704764ee01f6",
+      "aliases": [
+        "System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Headers/LSInfo.h"
+      ],
+      "replacements": [
+        {
+          "old": "#pragma pack(pop)",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10; Recaulk back-fills it on 10.9 (librecaulk.a), so callers need no presence check. */\nextern CFURLRef LSCopyDefaultApplicationURLForURL(CFURLRef inURL, LSRolesMask inRoleMask, CFErrorRef *outError);\n\n#pragma pack(pop)"
+        }
+      ]
+    },
+    {
+      "id": "foundation-locale-codes-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSLocale.h",
+      "sha256": "210094c81b5862fe74eaf7b1414ad3fa727257c794bbb1f26b8954284d7db05e",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSLocale.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSLocale (NSLocaleCreation)",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.12; librecaulk-objc.a's Foundation root provides them on 10.9. */\n@interface NSLocale (RecaulkLocaleCodes)\n@property (readonly, copy) NSString *languageCode __attribute__((availability(macosx,introduced=10.12)));\n@property (readonly, copy) NSString *countryCode __attribute__((availability(macosx,introduced=10.12)));\n@end\n\n@interface NSLocale (NSLocaleCreation)"
+        }
+      ]
+    },
+    {
+      "id": "foundation-processinfo-version-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSProcessInfo.h",
+      "sha256": "28b2985b8971edfd25b7aa21d582a46e19cfd774f5469d96f94b5c8f003304cd",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSProcessInfo.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSProcessInfo : NSObject {",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\ntypedef struct {\n    NSInteger majorVersion;\n    NSInteger minorVersion;\n    NSInteger patchVersion;\n} NSOperatingSystemVersion;\n\n@interface NSProcessInfo : NSObject {"
+        },
+        {
+          "old": "- (NSString *)operatingSystemVersionString;",
+          "new": "- (NSString *)operatingSystemVersionString;\n/* Recaulk: the 10.10 SDK declares these; 10.9.5's Foundation already implements them. */\n- (NSOperatingSystemVersion)operatingSystemVersion;\n- (BOOL)isOperatingSystemAtLeastVersion:(NSOperatingSystemVersion)version;"
+        }
+      ]
+    },
+    {
+      "id": "corefoundation-availability-v1",
+      "header": "System/Library/Frameworks/CoreFoundation.framework/Versions/A/Headers/CFAvailability.h",
+      "sha256": "36fc525655106b81e9963bffad6d52524c238b1fb3c4a2103788661384695f29",
+      "aliases": [
+        "System/Library/Frameworks/CoreFoundation.framework/Headers/CFAvailability.h"
+      ],
+      "replacements": [
+        {
+          "old": "#define __NSi_10_9 introduced=10.9",
+          "new": "#define __NSi_10_9 introduced=10.9\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n#define __NSi_10_10 introduced=10.10\n#define __NSi_10_10_1 introduced=10.10.1\n#define __NSi_10_10_2 introduced=10.10.2\n#define __NSi_10_10_3 introduced=10.10.3\n#define __NSi_10_10_4 introduced=10.10.4\n#define __NSi_10_10_5 introduced=10.10.5\n#define __NSi_10_10_6 introduced=10.10.6\n#define __NSi_10_11 introduced=10.11\n#define __NSi_10_11_1 introduced=10.11.1\n#define __NSi_10_11_2 introduced=10.11.2\n#define __NSi_10_11_3 introduced=10.11.3\n#define __NSi_10_11_4 introduced=10.11.4\n#define __NSi_10_11_5 introduced=10.11.5\n#define __NSi_10_11_6 introduced=10.11.6\n#define __NSi_10_12 introduced=10.12\n#define __NSi_10_12_1 introduced=10.12.1\n#define __NSi_10_12_2 introduced=10.12.2\n#define __NSi_10_12_3 introduced=10.12.3\n#define __NSi_10_12_4 introduced=10.12.4\n#define __NSi_10_12_5 introduced=10.12.5\n#define __NSi_10_12_6 introduced=10.12.6\n#define __NSi_10_13 introduced=10.13\n#define __NSi_10_13_1 introduced=10.13.1\n#define __NSi_10_13_2 introduced=10.13.2\n#define __NSi_10_13_3 introduced=10.13.3\n#define __NSi_10_13_4 introduced=10.13.4\n#define __NSi_10_13_5 introduced=10.13.5\n#define __NSi_10_13_6 introduced=10.13.6\n#define __NSi_10_14 introduced=10.14\n#define __NSi_10_14_1 introduced=10.14.1\n#define __NSi_10_14_2 introduced=10.14.2\n#define __NSi_10_14_3 introduced=10.14.3\n#define __NSi_10_14_4 introduced=10.14.4\n#define __NSi_10_14_5 introduced=10.14.5\n#define __NSi_10_14_6 introduced=10.14.6\n#define __NSi_10_15 introduced=10.15\n#define __NSi_10_15_1 introduced=10.15.1\n#define __NSi_10_15_2 introduced=10.15.2\n#define __NSi_10_15_3 introduced=10.15.3\n#define __NSi_10_15_4 introduced=10.15.4\n#define __NSi_10_15_5 introduced=10.15.5\n#define __NSi_10_15_6 introduced=10.15.6"
+        },
+        {
+          "old": "#define __NSd_10_9 ,deprecated=10.9",
+          "new": "#define __NSd_10_9 ,deprecated=10.9\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n#define __NSd_10_10 ,deprecated=10.10\n#define __NSd_10_10_1 ,deprecated=10.10.1\n#define __NSd_10_10_2 ,deprecated=10.10.2\n#define __NSd_10_10_3 ,deprecated=10.10.3\n#define __NSd_10_10_4 ,deprecated=10.10.4\n#define __NSd_10_10_5 ,deprecated=10.10.5\n#define __NSd_10_10_6 ,deprecated=10.10.6\n#define __NSd_10_11 ,deprecated=10.11\n#define __NSd_10_11_1 ,deprecated=10.11.1\n#define __NSd_10_11_2 ,deprecated=10.11.2\n#define __NSd_10_11_3 ,deprecated=10.11.3\n#define __NSd_10_11_4 ,deprecated=10.11.4\n#define __NSd_10_11_5 ,deprecated=10.11.5\n#define __NSd_10_11_6 ,deprecated=10.11.6\n#define __NSd_10_12 ,deprecated=10.12\n#define __NSd_10_12_1 ,deprecated=10.12.1\n#define __NSd_10_12_2 ,deprecated=10.12.2\n#define __NSd_10_12_3 ,deprecated=10.12.3\n#define __NSd_10_12_4 ,deprecated=10.12.4\n#define __NSd_10_12_5 ,deprecated=10.12.5\n#define __NSd_10_12_6 ,deprecated=10.12.6\n#define __NSd_10_13 ,deprecated=10.13\n#define __NSd_10_13_1 ,deprecated=10.13.1\n#define __NSd_10_13_2 ,deprecated=10.13.2\n#define __NSd_10_13_3 ,deprecated=10.13.3\n#define __NSd_10_13_4 ,deprecated=10.13.4\n#define __NSd_10_13_5 ,deprecated=10.13.5\n#define __NSd_10_13_6 ,deprecated=10.13.6\n#define __NSd_10_14 ,deprecated=10.14\n#define __NSd_10_14_1 ,deprecated=10.14.1\n#define __NSd_10_14_2 ,deprecated=10.14.2\n#define __NSd_10_14_3 ,deprecated=10.14.3\n#define __NSd_10_14_4 ,deprecated=10.14.4\n#define __NSd_10_14_5 ,deprecated=10.14.5\n#define __NSd_10_14_6 ,deprecated=10.14.6\n#define __NSd_10_15 ,deprecated=10.15\n#define __NSd_10_15_1 ,deprecated=10.15.1\n#define __NSd_10_15_2 ,deprecated=10.15.2\n#define __NSd_10_15_3 ,deprecated=10.15.3\n#define __NSd_10_15_4 ,deprecated=10.15.4\n#define __NSd_10_15_5 ,deprecated=10.15.5\n#define __NSd_10_15_6 ,deprecated=10.15.6\n\n/* Recaulk: the API_* availability macros of later SDKs (os/availability.h), each platform's clause its own\n   availability attribute, so a later SDK's spellings reach clang as the same attributes. */\n#ifndef API_AVAILABLE\n#define __RECAULK_API_I_macos(v) macos,introduced=v\n#define __RECAULK_API_I_macosx(v) macos,introduced=v\n#define __RECAULK_API_I_ios(v) ios,introduced=v\n#define __RECAULK_API_I_tvos(v) tvos,introduced=v\n#define __RECAULK_API_I_watchos(v) watchos,introduced=v\n#define __RECAULK_API_I_macCatalyst(v) maccatalyst,introduced=v\n#define __RECAULK_API_I_driverkit(v) driverkit,introduced=v\n#define __RECAULK_API_D_macos(a, d) macos,introduced=a,deprecated=d\n#define __RECAULK_API_D_macosx(a, d) macos,introduced=a,deprecated=d\n#define __RECAULK_API_D_ios(a, d) ios,introduced=a,deprecated=d\n#define __RECAULK_API_D_tvos(a, d) tvos,introduced=a,deprecated=d\n#define __RECAULK_API_D_watchos(a, d) watchos,introduced=a,deprecated=d\n#define __RECAULK_API_D_macCatalyst(a, d) maccatalyst,introduced=a,deprecated=d\n#define __RECAULK_API_D_driverkit(a, d) driverkit,introduced=a,deprecated=d\n#define __RECAULK_API_U_macos macos\n#define __RECAULK_API_U_macosx macos\n#define __RECAULK_API_U_ios ios\n#define __RECAULK_API_U_tvos tvos\n#define __RECAULK_API_U_watchos watchos\n#define __RECAULK_API_U_macCatalyst maccatalyst\n#define __RECAULK_API_U_driverkit driverkit\n#define __RECAULK_API_A(x) __attribute__((availability(__RECAULK_API_I_##x)))\n#define __RECAULK_API_U(x) __attribute__((availability(__RECAULK_API_U_##x,unavailable)))\n#define __RECAULK_API_D(m, x) __attribute__((availability(__RECAULK_API_D_##x,message=m)))\n#define __RECAULK_API_R(r, x) __attribute__((availability(__RECAULK_API_D_##x,replacement=r)))\n#define __RECAULK_API_PICK(_1, _2, _3, _4, _5, _6, N, ...) N\n#define __RECAULK_API_EACH1(F, a) F(a)\n#define __RECAULK_API_EACH2(F, a, ...) F(a) __RECAULK_API_EACH1(F, __VA_ARGS__)\n#define __RECAULK_API_EACH3(F, a, ...) F(a) __RECAULK_API_EACH2(F, __VA_ARGS__)\n#define __RECAULK_API_EACH4(F, a, ...) F(a) __RECAULK_API_EACH3(F, __VA_ARGS__)\n#define __RECAULK_API_EACH5(F, a, ...) F(a) __RECAULK_API_EACH4(F, __VA_ARGS__)\n#define __RECAULK_API_EACH6(F, a, ...) F(a) __RECAULK_API_EACH5(F, __VA_ARGS__)\n#define __RECAULK_API_EACH(F, ...) __RECAULK_API_PICK(__VA_ARGS__, __RECAULK_API_EACH6, __RECAULK_API_EACH5, \\\n    __RECAULK_API_EACH4, __RECAULK_API_EACH3, __RECAULK_API_EACH2, __RECAULK_API_EACH1, 0)(F, __VA_ARGS__)\n#define __RECAULK_API_EACHM1(F, m, a) F(m, a)\n#define __RECAULK_API_EACHM2(F, m, a, ...) F(m, a) __RECAULK_API_EACHM1(F, m, __VA_ARGS__)\n#define __RECAULK_API_EACHM3(F, m, a, ...) F(m, a) __RECAULK_API_EACHM2(F, m, __VA_ARGS__)\n#define __RECAULK_API_EACHM4(F, m, a, ...) F(m, a) __RECAULK_API_EACHM3(F, m, __VA_ARGS__)\n#define __RECAULK_API_EACHM5(F, m, a, ...) F(m, a) __RECAULK_API_EACHM4(F, m, __VA_ARGS__)\n#define __RECAULK_API_EACHM6(F, m, a, ...) F(m, a) __RECAULK_API_EACHM5(F, m, __VA_ARGS__)\n#define __RECAULK_API_EACHM(F, m, ...) __RECAULK_API_PICK(__VA_ARGS__, __RECAULK_API_EACHM6, __RECAULK_API_EACHM5, \\\n    __RECAULK_API_EACHM4, __RECAULK_API_EACHM3, __RECAULK_API_EACHM2, __RECAULK_API_EACHM1, 0)(F, m, __VA_ARGS__)\n#define API_AVAILABLE(...) __RECAULK_API_EACH(__RECAULK_API_A, __VA_ARGS__)\n#define API_UNAVAILABLE(...) __RECAULK_API_EACH(__RECAULK_API_U, __VA_ARGS__)\n#define API_DEPRECATED(m, ...) __RECAULK_API_EACHM(__RECAULK_API_D, m, __VA_ARGS__)\n#define API_DEPRECATED_WITH_REPLACEMENT(r, ...) __RECAULK_API_EACHM(__RECAULK_API_R, r, __VA_ARGS__)\n#endif"
+        }
+      ]
+    },
+    {
+      "id": "foundation-objcruntime-macros-v2",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSObjCRuntime.h",
+      "sha256": "1e9034bc346e2b831197a699b3ae64588cc00be0fd9334d2a58a5f0dfe4078cf",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h"
+      ],
+      "replacements": [
+        {
+          "old": "#define NS_UNAVAILABLE UNAVAILABLE_ATTRIBUTE",
+          "new": "#define NS_UNAVAILABLE UNAVAILABLE_ATTRIBUTE\n\n/* Recaulk: declared from the 10.10/10.11 SDK so newer sources compile against 10.9. */\n#if !defined(NS_DESIGNATED_INITIALIZER)\n#if __has_attribute(objc_designated_initializer)\n#define NS_DESIGNATED_INITIALIZER __attribute__((objc_designated_initializer))\n#else\n#define NS_DESIGNATED_INITIALIZER\n#endif\n#endif\n#if !defined(NS_ASSUME_NONNULL_BEGIN)\n#define NS_ASSUME_NONNULL_BEGIN _Pragma(\"clang assume_nonnull begin\")\n#define NS_ASSUME_NONNULL_END _Pragma(\"clang assume_nonnull end\")\n#endif\n\n/* Recaulk: the annotations of the 10.11-10.13 SDKs, as those SDKs define them where clang has the attribute.\n   They change what Swift imports and what clang checks, never the code emitted. */\n#if !defined(NS_NOESCAPE)\n#if __has_attribute(noescape)\n#define NS_NOESCAPE __attribute__((noescape))\n#else\n#define NS_NOESCAPE\n#endif\n#endif\n#if !defined(NS_SWIFT_NAME)\n#if __has_attribute(swift_name)\n#define NS_SWIFT_NAME(_name) __attribute__((swift_name(#_name)))\n#else\n#define NS_SWIFT_NAME(_name)\n#endif\n#endif\n#if !defined(NS_SWIFT_UNAVAILABLE)\n#define NS_SWIFT_UNAVAILABLE(_msg) __attribute__((availability(swift, unavailable, message=_msg)))\n#endif\n#if !defined(NS_REFINED_FOR_SWIFT)\n#if __has_attribute(swift_private)\n#define NS_REFINED_FOR_SWIFT __attribute__((swift_private))\n#else\n#define NS_REFINED_FOR_SWIFT\n#endif\n#endif\n#if !defined(NS_SWIFT_NOTHROW)\n#if __has_attribute(swift_error)\n#define NS_SWIFT_NOTHROW __attribute__((swift_error(none)))\n#else\n#define NS_SWIFT_NOTHROW\n#endif\n#endif\n#if !defined(NS_STRING_ENUM)\n#if __has_attribute(swift_wrapper)\n#define _NS_TYPED_ENUM __attribute__((swift_wrapper(enum)))\n#define _NS_TYPED_EXTENSIBLE_ENUM __attribute__((swift_wrapper(struct)))\n#else\n#define _NS_TYPED_ENUM\n#define _NS_TYPED_EXTENSIBLE_ENUM\n#endif\n#define NS_STRING_ENUM _NS_TYPED_ENUM\n#define NS_EXTENSIBLE_STRING_ENUM _NS_TYPED_EXTENSIBLE_ENUM\n#define NS_TYPED_ENUM _NS_TYPED_ENUM\n#define NS_TYPED_EXTENSIBLE_ENUM _NS_TYPED_EXTENSIBLE_ENUM\n#endif"
+        }
+      ]
+    },
+    {
+      "id": "appkit-event-v2",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSEvent.h",
+      "sha256": "484b535edeef7fb4cff4a3f95730b052588a29a230fb35343840975b3e7a0227",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSEvent.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (NSEventPhase)phase NS_AVAILABLE_MAC(10_7);",
+          "new": "- (NSEventPhase)phase NS_AVAILABLE_MAC(10_7);\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10.3, Force Touch: callers check respondsToSelector:@selector(stage) first. */\n@property (readonly) NSInteger stage __attribute__((availability(macosx,introduced=10.10.3)));"
+        },
+        {
+          "old": "typedef NSUInteger NSEventType;",
+          "new": "typedef NSUInteger NSEventType;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSEventTypeLeftMouseDown = NSLeftMouseDown,\n    NSEventTypeLeftMouseUp = NSLeftMouseUp,\n    NSEventTypeRightMouseDown = NSRightMouseDown,\n    NSEventTypeRightMouseUp = NSRightMouseUp,\n    NSEventTypeMouseMoved = NSMouseMoved,\n    NSEventTypeLeftMouseDragged = NSLeftMouseDragged,\n    NSEventTypeRightMouseDragged = NSRightMouseDragged,\n    NSEventTypeMouseEntered = NSMouseEntered,\n    NSEventTypeMouseExited = NSMouseExited,\n    NSEventTypeKeyDown = NSKeyDown,\n    NSEventTypeKeyUp = NSKeyUp,\n    NSEventTypeFlagsChanged = NSFlagsChanged,\n    NSEventTypeAppKitDefined = NSAppKitDefined,\n    NSEventTypeSystemDefined = NSSystemDefined,\n    NSEventTypeApplicationDefined = NSApplicationDefined,\n    NSEventTypePeriodic = NSPeriodic,\n    NSEventTypeCursorUpdate = NSCursorUpdate,\n    NSEventTypeScrollWheel = NSScrollWheel,\n    NSEventTypeTabletPoint = NSTabletPoint,\n    NSEventTypeTabletProximity = NSTabletProximity,\n    NSEventTypeOtherMouseDown = NSOtherMouseDown,\n    NSEventTypeOtherMouseUp = NSOtherMouseUp,\n    NSEventTypeOtherMouseDragged = NSOtherMouseDragged\n};"
+        },
+        {
+          "old": "    NSAnyEventMask              = NSUIntegerMax\n};",
+          "new": "    NSAnyEventMask              = NSUIntegerMax\n};\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSEventMaskLeftMouseDown = NSLeftMouseDownMask,\n    NSEventMaskLeftMouseUp = NSLeftMouseUpMask,\n    NSEventMaskRightMouseDown = NSRightMouseDownMask,\n    NSEventMaskRightMouseUp = NSRightMouseUpMask,\n    NSEventMaskMouseMoved = NSMouseMovedMask,\n    NSEventMaskLeftMouseDragged = NSLeftMouseDraggedMask,\n    NSEventMaskRightMouseDragged = NSRightMouseDraggedMask,\n    NSEventMaskMouseEntered = NSMouseEnteredMask,\n    NSEventMaskMouseExited = NSMouseExitedMask,\n    NSEventMaskKeyDown = NSKeyDownMask,\n    NSEventMaskKeyUp = NSKeyUpMask,\n    NSEventMaskFlagsChanged = NSFlagsChangedMask,\n    NSEventMaskAppKitDefined = NSAppKitDefinedMask,\n    NSEventMaskSystemDefined = NSSystemDefinedMask,\n    NSEventMaskApplicationDefined = NSApplicationDefinedMask,\n    NSEventMaskPeriodic = NSPeriodicMask,\n    NSEventMaskCursorUpdate = NSCursorUpdateMask,\n    NSEventMaskScrollWheel = NSScrollWheelMask,\n    NSEventMaskTabletPoint = NSTabletPointMask,\n    NSEventMaskTabletProximity = NSTabletProximityMask,\n    NSEventMaskOtherMouseDown = NSOtherMouseDownMask,\n    NSEventMaskOtherMouseUp = NSOtherMouseUpMask,\n    NSEventMaskOtherMouseDragged = NSOtherMouseDraggedMask,\n    NSEventMaskAny = NSAnyEventMask\n};"
+        },
+        {
+          "old": "    NSDeviceIndependentModifierFlagsMask    = 0xffff0000UL\n};",
+          "new": "    NSDeviceIndependentModifierFlagsMask    = 0xffff0000UL\n};\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\ntypedef NSUInteger NSEventModifierFlags;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSEventModifierFlagCapsLock = NSAlphaShiftKeyMask,\n    NSEventModifierFlagShift = NSShiftKeyMask,\n    NSEventModifierFlagControl = NSControlKeyMask,\n    NSEventModifierFlagOption = NSAlternateKeyMask,\n    NSEventModifierFlagCommand = NSCommandKeyMask,\n    NSEventModifierFlagNumericPad = NSNumericPadKeyMask,\n    NSEventModifierFlagHelp = NSHelpKeyMask,\n    NSEventModifierFlagFunction = NSFunctionKeyMask,\n    NSEventModifierFlagDeviceIndependentFlagsMask = NSDeviceIndependentModifierFlagsMask\n};"
+        }
+      ]
+    },
+    {
+      "id": "appkit-cell-properties-v2",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSCell.h",
+      "sha256": "b44392f3a430fae14972160cc6965b96b34aa826cb732e36129271746389eb54",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSCell.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isHighlighted;\n- (void)setHighlighted:(BOOL)flag;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isHighlighted) BOOL highlighted;"
+        },
+        {
+          "old": "typedef NSUInteger NSControlSize;",
+          "new": "typedef NSUInteger NSControlSize;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSControlSizeRegular = NSRegularControlSize,\n    NSControlSizeSmall = NSSmallControlSize,\n    NSControlSizeMini = NSMiniControlSize\n};"
+        }
+      ]
+    },
+    {
+      "id": "appkit-compositing-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSGraphics.h",
+      "sha256": "649ce1e6128fcab3e861355dc3b4fd62c5761a67f02ce540ca788d11919a22e3",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSGraphics.h"
+      ],
+      "replacements": [
+        {
+          "old": "typedef NSUInteger NSCompositingOperation;",
+          "new": "typedef NSUInteger NSCompositingOperation;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSCompositingOperationClear = NSCompositeClear,\n    NSCompositingOperationCopy = NSCompositeCopy,\n    NSCompositingOperationSourceOver = NSCompositeSourceOver,\n    NSCompositingOperationSourceIn = NSCompositeSourceIn,\n    NSCompositingOperationSourceOut = NSCompositeSourceOut,\n    NSCompositingOperationSourceAtop = NSCompositeSourceAtop,\n    NSCompositingOperationDestinationOver = NSCompositeDestinationOver,\n    NSCompositingOperationDestinationIn = NSCompositeDestinationIn,\n    NSCompositingOperationDestinationOut = NSCompositeDestinationOut,\n    NSCompositingOperationDestinationAtop = NSCompositeDestinationAtop,\n    NSCompositingOperationXOR = NSCompositeXOR,\n    NSCompositingOperationPlusDarker = NSCompositePlusDarker,\n    NSCompositingOperationPlusLighter = NSCompositePlusLighter\n};"
+        }
+      ]
+    },
+    {
+      "id": "appkit-alert-style-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSAlert.h",
+      "sha256": "6c34891b6a9ec730083c4ea497238b9caef4452700ceedc5d9480d8279149806",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSAlert.h"
+      ],
+      "replacements": [
+        {
+          "old": "typedef NSUInteger NSAlertStyle;",
+          "new": "typedef NSUInteger NSAlertStyle;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSAlertStyleWarning = NSWarningAlertStyle,\n    NSAlertStyleInformational = NSInformationalAlertStyle,\n    NSAlertStyleCritical = NSCriticalAlertStyle\n};"
+        }
+      ]
+    },
+    {
+      "id": "appkit-buttoncell-names-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSButtonCell.h",
+      "sha256": "6559f7a2d99da3d68b3e205cc28fbef0a5654a9e71f7c98c2a333dd6ba2cdea5",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSButtonCell.h"
+      ],
+      "replacements": [
+        {
+          "old": "    NSMomentaryPushInButton\t\t= 7,\t// was NSMomentaryLight",
+          "new": "    NSMomentaryPushInButton\t\t= 7,\t// was NSMomentaryLight\n    /* Recaulk: the 10.12 names, members of the same enumeration so they keep its type. */\n    NSButtonTypeMomentaryLight = NSMomentaryLightButton,\n    NSButtonTypePushOnPushOff = NSPushOnPushOffButton,\n    NSButtonTypeToggle = NSToggleButton,\n    NSButtonTypeSwitch = NSSwitchButton,\n    NSButtonTypeRadio = NSRadioButton,\n    NSButtonTypeMomentaryChange = NSMomentaryChangeButton,\n    NSButtonTypeOnOff = NSOnOffButton,\n    NSButtonTypeMomentaryPushIn = NSMomentaryPushInButton,"
+        },
+        {
+          "old": "    NSInlineBezelStyle NS_ENUM_AVAILABLE_MAC(10_7) = 15,",
+          "new": "    NSInlineBezelStyle NS_ENUM_AVAILABLE_MAC(10_7) = 15,\n    /* Recaulk: the 10.12 names, members of the same enumeration so they keep its type. */\n    NSBezelStyleRounded = NSRoundedBezelStyle,\n    NSBezelStyleRegularSquare = NSRegularSquareBezelStyle,\n    NSBezelStyleThickSquare = NSThickSquareBezelStyle,\n    NSBezelStyleThickerSquare = NSThickerSquareBezelStyle,\n    NSBezelStyleDisclosure = NSDisclosureBezelStyle,\n    NSBezelStyleShadowlessSquare = NSShadowlessSquareBezelStyle,\n    NSBezelStyleCircular = NSCircularBezelStyle,\n    NSBezelStyleTexturedSquare = NSTexturedSquareBezelStyle,\n    NSBezelStyleHelpButton = NSHelpButtonBezelStyle,\n    NSBezelStyleSmallSquare = NSSmallSquareBezelStyle,\n    NSBezelStyleTexturedRounded = NSTexturedRoundedBezelStyle,\n    NSBezelStyleRoundRect = NSRoundRectBezelStyle,\n    NSBezelStyleRecessed = NSRecessedBezelStyle,\n    NSBezelStyleRoundedDisclosure = NSRoundedDisclosureBezelStyle,\n    NSBezelStyleInline = NSInlineBezelStyle,"
+        }
+      ]
+    },
+    {
+      "id": "appkit-accessibility-protocols-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSAccessibility.h",
+      "sha256": "dd2607f8800a6ea9d900129566bf590ef070f5dd9af2b575b4817d715e5e8f38",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSAccessibility.h"
+      ],
+      "replacements": [
+        {
+          "old": "APPKIT_EXTERN NSString *const NSAccessibilitySortButtonRole\tNS_DEPRECATED_MAC(10_4, 10_6);",
+          "new": "APPKIT_EXTERN NSString *const NSAccessibilitySortButtonRole\tNS_DEPRECATED_MAC(10_4, 10_6);\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.10 role protocols, so a class can declare that it adopts them. They are compile-time only: 10.9's\n   accessibility asks through accessibilityAttributeValue: and friends, never through these, so a class must\n   still answer there to be accessible on 10.9. */\n@protocol NSAccessibilityElement <NSObject>\n@required\n- (NSRect)accessibilityFrame;\n- (id)accessibilityParent;\n@optional\n- (BOOL)isAccessibilityFocused;\n- (NSString *)accessibilityIdentifier;\n@end\n@protocol NSAccessibilityGroup <NSAccessibilityElement>\n@end\n@protocol NSAccessibilityButton <NSAccessibilityElement>\n@required\n- (NSString *)accessibilityLabel;\n- (BOOL)accessibilityPerformPress;\n@end\n@protocol NSAccessibilitySwitch <NSAccessibilityButton>\n@required\n- (NSString *)accessibilityValue;\n@optional\n- (BOOL)accessibilityPerformIncrement;\n- (BOOL)accessibilityPerformDecrement;\n@end\n@protocol NSAccessibilityRadioButton <NSAccessibilityButton>\n@required\n- (NSNumber *)accessibilityValue;\n@end\n@protocol NSAccessibilityCheckBox <NSAccessibilityButton>\n@required\n- (NSNumber *)accessibilityValue;\n@end\n@protocol NSAccessibilityStaticText <NSAccessibilityElement>\n@required\n- (NSString *)accessibilityValue;\n@optional\n- (NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range;\n- (NSRange)accessibilityVisibleCharacterRange;\n@end\n@protocol NSAccessibilityNavigableStaticText <NSAccessibilityStaticText>\n@required\n- (NSString *)accessibilityStringForRange:(NSRange)range;\n- (NSInteger)accessibilityLineForIndex:(NSInteger)index;\n- (NSRange)accessibilityRangeForLine:(NSInteger)lineNumber;\n- (NSRect)accessibilityFrameForRange:(NSRange)range;\n@end"
+        }
+      ]
+    },
+    {
+      "id": "foundation-filemanager-keys-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSFileManager.h",
+      "sha256": "f8012746cc99d4fb8a2dad36e070ad2fb3432385abd67ef3bbd93539bfc3e6df",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSFileManager.h"
+      ],
+      "replacements": [
+        {
+          "old": "@class NSArray, NSData, NSDate, NSDirectoryEnumerator, NSError, NSNumber;",
+          "new": "@class NSArray, NSData, NSDate, NSDirectoryEnumerator, NSError, NSNumber;\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names of the NSString keys and values of a file attributes dictionary. */\ntypedef NSString * NSFileAttributeKey;\ntypedef NSString * NSFileAttributeType;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-window-v2",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSWindow.h",
+      "sha256": "677557c70c2cdb6ade4ce7dd9ba642544d3661a1e774ee61226204953b4a6743",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSWindow : NSResponder",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\ntypedef NSUInteger NSWindowStyleMask;\n/* 10.12: callers check respondsToSelector:@selector(setTabbingMode:) first. */\ntypedef NS_ENUM(NSInteger, NSWindowTabbingMode) {\n    NSWindowTabbingModeAutomatic,\n    NSWindowTabbingModePreferred,\n    NSWindowTabbingModeDisallowed\n};\n@class NSTitlebarAccessoryViewController;\n\n@interface NSWindow : NSResponder"
+        },
+        {
+          "old": "+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;",
+          "new": "/* Recaulk: 10.10; callers check respondsToSelector: first. */\n- (void)addTitlebarAccessoryViewController:(NSTitlebarAccessoryViewController *)childViewController __attribute__((availability(macosx,introduced=10.10)));\n@property NSWindowTabbingMode tabbingMode __attribute__((availability(macosx,introduced=10.12)));\n\n+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;"
+        },
+        {
+          "old": "enum {\n    NSFullScreenWindowMask      = 1 << 14\n};\n#endif",
+          "new": "enum {\n    NSFullScreenWindowMask      = 1 << 14\n};\n#endif\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values; the panel masks are NSPanel.h's (10.9's NSUtilityWindowMask and kin). */\nenum {\n    NSWindowStyleMaskBorderless = NSBorderlessWindowMask,\n    NSWindowStyleMaskTitled = NSTitledWindowMask,\n    NSWindowStyleMaskClosable = NSClosableWindowMask,\n    NSWindowStyleMaskMiniaturizable = NSMiniaturizableWindowMask,\n    NSWindowStyleMaskResizable = NSResizableWindowMask,\n    NSWindowStyleMaskTexturedBackground = NSTexturedBackgroundWindowMask,\n    NSWindowStyleMaskUnifiedTitleAndToolbar = NSUnifiedTitleAndToolbarWindowMask,\n    NSWindowStyleMaskFullScreen = NSFullScreenWindowMask,\n    NSWindowStyleMaskUtilityWindow = 1 << 4,\n    NSWindowStyleMaskDocModalWindow = 1 << 6,\n    NSWindowStyleMaskNonactivatingPanel = 1 << 7,\n    NSWindowStyleMaskHUDWindow = 1 << 13\n};"
+        }
+      ]
+    },
+    {
+      "id": "foundation-filecoordinator-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSFileCoordinator.h",
+      "sha256": "953ab6cbc689fe24155e2f1e3ce8ec60d648a1dae28637417abc1fcad1b5b88e",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSFileCoordinator.h"
+      ],
+      "replacements": [
+        {
+          "old": "    NSFileCoordinatorReadingResolvesSymbolicLink = 1 << 1\n",
+          "new": "    NSFileCoordinatorReadingResolvesSymbolicLink = 1 << 1,\n\n    /* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n    /* 10.10: 10.9's NSFileCoordinator does not know them, so a caller checks @available first. */\n    NSFileCoordinatorReadingImmediatelyAvailableMetadataOnly __attribute__((availability(macosx,introduced=10.10))) = 1 << 2,\n    NSFileCoordinatorReadingForUploading __attribute__((availability(macosx,introduced=10.10))) = 1 << 3\n"
+        }
+      ]
+    },
+    {
+      "id": "foundation-string-contains-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSString.h",
+      "sha256": "1bef94287ce404fbbec0abfb8e414d0be93112eb7a98d2c1fc1f7aa847139600",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSString.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSString (NSStringExtensionMethods)",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10; librecaulk-objc.a's Foundation root provides them on 10.9. */\n@interface NSString (RecaulkStringContains)\n- (BOOL)containsString:(NSString *)str __attribute__((availability(macosx,introduced=10.10)));\n- (BOOL)localizedCaseInsensitiveContainsString:(NSString *)str __attribute__((availability(macosx,introduced=10.10)));\n@end\n\n@interface NSString (NSStringExtensionMethods)"
+        }
+      ]
+    },
+    {
+      "id": "appkit-viewcontroller-lifecycle-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSViewController.h",
+      "sha256": "191a0a11524f025f89e643f14d73e8115d3cf97901aa8337f8f1d8fe916de0b7",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSViewController.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (void)loadView;",
+          "new": "- (void)loadView;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10. 10.9's AppKit never sends these, so an override of one never runs there, and NSViewController\n   does not implement them: [super viewWillAppear] compiles, and runs only where 10.10+ sends the method. */\n- (void)viewDidLoad __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillAppear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidAppear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillDisappear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidDisappear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillLayout __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidLayout __attribute__((availability(macosx,introduced=10.10)));"
+        }
+      ]
+    },
+    {
+      "id": "foundation-filemanager-v2",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSFileManager.h",
+      "sha256": "f8012746cc99d4fb8a2dad36e070ad2fb3432385abd67ef3bbd93539bfc3e6df",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSFileManager.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSDirectoryEnumerator : NSEnumerator",
+          "new": "@interface NSDirectoryEnumerator<ObjectType> : NSEnumerator<ObjectType>"
+        },
+        {
+          "old": "@class NSArray, NSData, NSDate, NSDirectoryEnumerator, NSError, NSNumber;",
+          "new": "@class NSArray, NSData, NSDate, NSDirectoryEnumerator, NSError, NSNumber;\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names of the NSString keys and values of a file attributes dictionary. */\ntypedef NSString * NSFileAttributeKey;\ntypedef NSString * NSFileAttributeType;"
+        }
+      ]
+    },
+    {
+      "id": "appkit-viewcontroller-v2",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSViewController.h",
+      "sha256": "191a0a11524f025f89e643f14d73e8115d3cf97901aa8337f8f1d8fe916de0b7",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSViewController.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (void)discardEditing;\n\n@end",
+          "new": "- (void)discardEditing;\n\n@end\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n#import <AppKit/NSLayoutConstraint.h>\n__attribute__((availability(macosx,introduced=10.10), weak_import))\n@interface NSTitlebarAccessoryViewController : NSViewController\n@property NSLayoutAttribute layoutAttribute;\n@property CGFloat fullScreenMinHeight;\n@end"
+        },
+        {
+          "old": "- (void)loadView;",
+          "new": "- (void)loadView;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10. 10.9's AppKit never sends these, so an override of one never runs there, and NSViewController\n   does not implement them: [super viewWillAppear] compiles, and runs only where 10.10+ sends the method. */\n- (void)viewDidLoad __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillAppear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidAppear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillDisappear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidDisappear __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewWillLayout __attribute__((availability(macosx,introduced=10.10)));\n- (void)viewDidLayout __attribute__((availability(macosx,introduced=10.10)));"
+        }
+      ]
+    },
+    {
+      "id": "appkit-accessibility-v2",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSAccessibility.h",
+      "sha256": "dd2607f8800a6ea9d900129566bf590ef070f5dd9af2b575b4817d715e5e8f38",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSAccessibility.h"
+      ],
+      "replacements": [
+        {
+          "old": "APPKIT_EXTERN NSString *const NSAccessibilitySortButtonRole\tNS_DEPRECATED_MAC(10_4, 10_6);",
+          "new": "APPKIT_EXTERN NSString *const NSAccessibilitySortButtonRole\tNS_DEPRECATED_MAC(10_4, 10_6);\n\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.10 role protocols, so a class can declare that it adopts them. They are compile-time only: 10.9's\n   accessibility asks through accessibilityAttributeValue: and friends, never through these, so a class must\n   still answer there to be accessible on 10.9. */\n@protocol NSAccessibilityElement <NSObject>\n@required\n- (NSRect)accessibilityFrame;\n- (id)accessibilityParent;\n@optional\n- (BOOL)isAccessibilityFocused;\n- (NSString *)accessibilityIdentifier;\n@end\n@protocol NSAccessibilityGroup <NSAccessibilityElement>\n@end\n@protocol NSAccessibilityButton <NSAccessibilityElement>\n@required\n- (NSString *)accessibilityLabel;\n- (BOOL)accessibilityPerformPress;\n@end\n@protocol NSAccessibilitySwitch <NSAccessibilityButton>\n@required\n- (NSString *)accessibilityValue;\n@optional\n- (BOOL)accessibilityPerformIncrement;\n- (BOOL)accessibilityPerformDecrement;\n@end\n@protocol NSAccessibilityRadioButton <NSAccessibilityButton>\n@required\n- (NSNumber *)accessibilityValue;\n@end\n@protocol NSAccessibilityCheckBox <NSAccessibilityButton>\n@required\n- (NSNumber *)accessibilityValue;\n@end\n@protocol NSAccessibilityStaticText <NSAccessibilityElement>\n@required\n- (NSString *)accessibilityValue;\n@optional\n- (NSAttributedString *)accessibilityAttributedStringForRange:(NSRange)range;\n- (NSRange)accessibilityVisibleCharacterRange;\n@end\n@protocol NSAccessibilityNavigableStaticText <NSAccessibilityStaticText>\n@required\n- (NSString *)accessibilityStringForRange:(NSRange)range;\n- (NSInteger)accessibilityLineForIndex:(NSInteger)index;\n- (NSRange)accessibilityRangeForLine:(NSInteger)lineNumber;\n- (NSRect)accessibilityFrameForRange:(NSRange)range;\n@end\n/* 10.10's NSAccessibilityElement class, weak-imported: on 10.9 the class is nil, so a caller checks\n   [NSAccessibilityElement class] first, and a subclass of it does not load there. */\n__attribute__((availability(macosx,introduced=10.10)))\n@interface NSAccessibilityElement : NSObject <NSAccessibilityElement>\n+ (id)accessibilityElementWithRole:(NSString *)role frame:(NSRect)frame label:(NSString *)label parent:(id)parent;\n- (void)accessibilityAddChildElement:(NSAccessibilityElement *)childElement;\n@property NSRect accessibilityFrameInParentSpace;\n@end"
+        }
+      ]
+    },
+    {
+      "id": "appkit-cell-properties-v3",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSCell.h",
+      "sha256": "b44392f3a430fae14972160cc6965b96b34aa826cb732e36129271746389eb54",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSCell.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (BOOL)isHighlighted;\n- (void)setHighlighted:(BOOL)flag;",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n@property (getter=isHighlighted) BOOL highlighted;"
+        },
+        {
+          "old": "typedef NSUInteger NSControlSize;",
+          "new": "typedef NSUInteger NSControlSize;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values. */\nenum {\n    NSControlSizeRegular = NSRegularControlSize,\n    NSControlSizeSmall = NSSmallControlSize,\n    NSControlSizeMini = NSMiniControlSize\n};"
+        },
+        {
+          "old": "    NSBackgroundStyleLight = 0,",
+          "new": "    /* Recaulk: the 10.14 names, with the same values, declared from a later SDK. */\n    NSBackgroundStyleNormal = 0,\n    NSBackgroundStyleEmphasized = 1,\n    NSBackgroundStyleLight = 0,"
+        }
+      ]
+    },
+    {
+      "id": "appkit-window-v3",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSWindow.h",
+      "sha256": "677557c70c2cdb6ade4ce7dd9ba642544d3661a1e774ee61226204953b4a6743",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h"
+      ],
+      "replacements": [
+        {
+          "old": "@interface NSWindow : NSResponder",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\ntypedef NSUInteger NSWindowStyleMask;\n/* 10.12: callers check respondsToSelector:@selector(setTabbingMode:) first. */\ntypedef NS_ENUM(NSInteger, NSWindowTabbingMode) {\n    NSWindowTabbingModeAutomatic,\n    NSWindowTabbingModePreferred,\n    NSWindowTabbingModeDisallowed\n};\n@class NSTitlebarAccessoryViewController;\n\n@interface NSWindow : NSResponder"
+        },
+        {
+          "old": "+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;",
+          "new": "/* Recaulk: 10.10; callers check respondsToSelector: first. */\n- (void)addTitlebarAccessoryViewController:(NSTitlebarAccessoryViewController *)childViewController __attribute__((availability(macosx,introduced=10.10)));\n@property NSWindowTabbingMode tabbingMode __attribute__((availability(macosx,introduced=10.12)));\n\n+ (NSRect)frameRectForContentRect:(NSRect)cRect styleMask:(NSUInteger)aStyle;"
+        },
+        {
+          "old": "enum {\n    NSFullScreenWindowMask      = 1 << 14\n};\n#endif",
+          "new": "enum {\n    NSFullScreenWindowMask      = 1 << 14\n};\n#endif\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* The 10.12 names, with the same values; the panel masks are NSPanel.h's (10.9's NSUtilityWindowMask and kin). */\nenum {\n    NSWindowStyleMaskBorderless = NSBorderlessWindowMask,\n    NSWindowStyleMaskTitled = NSTitledWindowMask,\n    NSWindowStyleMaskClosable = NSClosableWindowMask,\n    NSWindowStyleMaskMiniaturizable = NSMiniaturizableWindowMask,\n    NSWindowStyleMaskResizable = NSResizableWindowMask,\n    NSWindowStyleMaskTexturedBackground = NSTexturedBackgroundWindowMask,\n    NSWindowStyleMaskUnifiedTitleAndToolbar = NSUnifiedTitleAndToolbarWindowMask,\n    NSWindowStyleMaskFullScreen = NSFullScreenWindowMask,\n    NSWindowStyleMaskUtilityWindow = 1 << 4,\n    NSWindowStyleMaskDocModalWindow = 1 << 6,\n    NSWindowStyleMaskNonactivatingPanel = 1 << 7,\n    NSWindowStyleMaskHUDWindow = 1 << 13\n};"
+        },
+        {
+          "old": "NSWindowCollectionBehaviorFullScreenAuxiliary = 1 << 8",
+          "new": "NSWindowCollectionBehaviorFullScreenAuxiliary = 1 << 8, /* Recaulk: the next, from a later SDK, which gives it 10.7. */ NSWindowCollectionBehaviorFullScreenNone = 1 << 9"
+        }
+      ]
+    },
+    {
+      "id": "foundation-kvo-change-key-v1",
+      "header": "System/Library/Frameworks/Foundation.framework/Versions/C/Headers/NSKeyValueObserving.h",
+      "sha256": "8acdf545fdae7ed4201ca4000041b293e2b43b6a5fc6b044b4936d4752ac22b8",
+      "aliases": [
+        "System/Library/Frameworks/Foundation.framework/Headers/NSKeyValueObserving.h"
+      ],
+      "replacements": [
+        {
+          "old": "FOUNDATION_EXPORT NSString *const NSKeyValueChangeKindKey;\nFOUNDATION_EXPORT NSString *const NSKeyValueChangeNewKey;\nFOUNDATION_EXPORT NSString *const NSKeyValueChangeOldKey;\nFOUNDATION_EXPORT NSString *const NSKeyValueChangeIndexesKey;\n",
+          "new": "/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.12 typed the change dictionary's keys; the constants are the same objects. */\ntypedef NSString *NSKeyValueChangeKey;\nFOUNDATION_EXPORT NSKeyValueChangeKey const NSKeyValueChangeKindKey;\nFOUNDATION_EXPORT NSKeyValueChangeKey const NSKeyValueChangeNewKey;\nFOUNDATION_EXPORT NSKeyValueChangeKey const NSKeyValueChangeOldKey;\nFOUNDATION_EXPORT NSKeyValueChangeKey const NSKeyValueChangeIndexesKey;\n"
+        }
+      ]
+    },
+    {
+      "id": "appkit-color-separator-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSColor.h",
+      "sha256": "011fb814a610d8ea86065e7596ec2b1abcb25bc9f02fd38ab1aa5a09cd6d4ea8",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSColor.h"
+      ],
+      "replacements": [
+        {
+          "old": "+ (NSColor *)gridColor;",
+          "new": "+ (NSColor *)gridColor;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.14; 10.9's NSColor has no separatorColor, so a caller checks availability first. */\n+ (NSColor *)separatorColor __attribute__((availability(macosx,introduced=10.14)));"
+        }
+      ]
+    },
+    {
+      "id": "appkit-control-single-line-v1",
+      "header": "System/Library/Frameworks/AppKit.framework/Versions/C/Headers/NSControl.h",
+      "sha256": "b38aae56a8bb9c10649fbd1bcd4e002be6241ebbf9b7d2ea561f1c3a4ed95432",
+      "aliases": [
+        "System/Library/Frameworks/AppKit.framework/Headers/NSControl.h"
+      ],
+      "replacements": [
+        {
+          "old": "- (void)setBaseWritingDirection:(NSWritingDirection)writingDirection;",
+          "new": "- (void)setBaseWritingDirection:(NSWritingDirection)writingDirection;\n/* Recaulk: declared from a later SDK so newer sources compile against 10.9. */\n/* 10.10, its cell's; librecaulk-objc.a's AppKit root provides it on 10.9. */\n@property BOOL usesSingleLineMode __attribute__((availability(macosx,introduced=10.10)));"
+        }
+      ]
+    }
+  ]
+}

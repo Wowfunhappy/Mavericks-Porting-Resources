@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "providers": [
+    {
+      "provider_id": "recaulk.nsworkspace.open-urls.v1",
+      "class": "NSWorkspace",
+      "method_kind": "-",
+      "selector": "openURLs:withApplicationAtURL:options:configuration:error:",
+      "encoding": "@56@0:8@16@24Q32@40^@48",
+      "implementation_symbol": "__recaulk_objc_workspace_open_urls",
+      "activation_root": "__recaulk_objc_activate",
+      "required_frameworks": ["AppKit", "Carbon"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nsworkspace.is-voiceover-enabled.v1",
+      "class": "NSWorkspace",
+      "method_kind": "-",
+      "selector": "isVoiceOverEnabled",
+      "encoding": "c16@0:8",
+      "implementation_symbol": "__recaulk_objc_workspace_is_voiceover_enabled",
+      "activation_root": "__recaulk_objc_activate",
+      "required_frameworks": ["AppKit", "Carbon"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nsworkspace.should-reduce-motion.v1",
+      "class": "NSWorkspace",
+      "method_kind": "-",
+      "selector": "accessibilityDisplayShouldReduceMotion",
+      "encoding": "c16@0:8",
+      "implementation_symbol": "__recaulk_objc_workspace_should_reduce_motion",
+      "activation_root": "__recaulk_objc_activate",
+      "required_frameworks": ["AppKit", "Carbon"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nscontrol.uses-single-line-mode.v1",
+      "class": "NSControl",
+      "method_kind": "-",
+      "selector": "usesSingleLineMode",
+      "encoding": "c16@0:8",
+      "implementation_symbol": "__recaulk_objc_control_uses_single_line_mode",
+      "activation_root": "__recaulk_objc_activate",
+      "required_frameworks": ["AppKit", "Carbon"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nscontrol.set-uses-single-line-mode.v1",
+      "class": "NSControl",
+      "method_kind": "-",
+      "selector": "setUsesSingleLineMode:",
+      "encoding": "v20@0:8c16",
+      "implementation_symbol": "__recaulk_objc_control_set_uses_single_line_mode",
+      "activation_root": "__recaulk_objc_activate",
+      "required_frameworks": ["AppKit", "Carbon"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nslocale.language-code.v1",
+      "class": "NSLocale",
+      "method_kind": "-",
+      "selector": "languageCode",
+      "encoding": "@16@0:8",
+      "implementation_symbol": "__recaulk_objc_locale_language_code",
+      "activation_root": "__recaulk_objc_activate_foundation",
+      "required_frameworks": ["Foundation"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nslocale.country-code.v1",
+      "class": "NSLocale",
+      "method_kind": "-",
+      "selector": "countryCode",
+      "encoding": "@16@0:8",
+      "implementation_symbol": "__recaulk_objc_locale_country_code",
+      "activation_root": "__recaulk_objc_activate_foundation",
+      "required_frameworks": ["Foundation"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nsstring.contains-string.v1",
+      "class": "NSString",
+      "method_kind": "-",
+      "selector": "containsString:",
+      "encoding": "c24@0:8@16",
+      "implementation_symbol": "__recaulk_objc_string_contains_string",
+      "activation_root": "__recaulk_objc_activate_foundation",
+      "required_frameworks": ["Foundation"],
+      "framework_policy": "strong-linked-before-root"
+    },
+    {
+      "provider_id": "recaulk.nsstring.localized-case-insensitive-contains-string.v1",
+      "class": "NSString",
+      "method_kind": "-",
+      "selector": "localizedCaseInsensitiveContainsString:",
+      "encoding": "c24@0:8@16",
+      "implementation_symbol": "__recaulk_objc_string_localized_case_insensitive_contains_string",
+      "activation_root": "__recaulk_objc_activate_foundation",
+      "required_frameworks": ["Foundation"],
+      "framework_policy": "strong-linked-before-root"
+    }
+  ]
+}

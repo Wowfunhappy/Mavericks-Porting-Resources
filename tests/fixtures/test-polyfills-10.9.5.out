@@ -1,0 +1,78 @@
+  ok   : MAP_ANONYMOUS == MAP_ANON
+  ok   : VOL_CAP_INT_CLONE == 0x00010000
+  ok   : CPU_TYPE_ARM == 12
+  ok   : p != MAP_FAILED
+  ok   : clock_gettime(CLOCK_REALTIME, &a) == 0 && a.tv_sec > 1500000000
+  ok   : clock_gettime(CLOCK_MONOTONIC, &a) == 0
+  ok   : clock_gettime(CLOCK_MONOTONIC, &b) == 0
+  ok   : b.tv_sec > a.tv_sec || (b.tv_sec==a.tv_sec && b.tv_nsec>=a.tv_nsec)
+  ok   : clock_getres(CLOCK_MONOTONIC_RAW, &res) == 0 && res.tv_nsec >= 1
+  ok   : clock_gettime_nsec_np(CLOCK_UPTIME_RAW) != 0
+  ok   : timespec_get(&u, TIME_UTC) == TIME_UTC && u.tv_sec > 1500000000
+  ok   : approx != 0 && approx >= abs1 - 1000000000ULL
+  ok   : cont >= abs1
+  ok   : capprox != 0
+  ok   : getentropy(b1, sizeof(b1)) == 0
+  ok   : getentropy(b2, sizeof(b2)) == 0
+  ok   : memcmp(b1, b2, sizeof(b1)) != 0
+  ok   : getentropy(big, 256) == 0
+  FAIL : getentropy(big, 257) == -1 && errno == EIO  (errno=0 Undefined error: 0)
+  ok   : os_unfair_lock_trylock(&lock) == false
+  ok   : os_unfair_lock_trylock(&lock) == true
+  ok   : sysconf(_SC_PHYS_PAGES) > 0
+  ok   : clonefile("/etc/hosts", "/tmp/mls_clone_xyz", 0) == -1 && errno == ENOTSUP
+  ok   : mkdir(tdir, 0755) == 0
+  ok   : dfd >= 0
+  ok   : fd >= 0
+  ok   : write(fd, "hello", 5) == 5
+  ok   : fstatat(dfd, "file.txt", &st, 0) == 0 && st.st_size == 5
+  ok   : faccessat(dfd, "file.txt", R_OK | W_OK, 0) == 0
+  ok   : faccessat(dfd, "nope.txt", F_OK, 0) == -1
+  ok   : fchmodat(dfd, "file.txt", 0600, 0) == 0
+  ok   : fstatat(dfd, "file.txt", &st, 0) == 0 && (st.st_mode & 0777) == 0600
+  ok   : fchownat(dfd, "file.txt", (uid_t)-1, (gid_t)-1, 0) == 0
+  ok   : symlinkat("file.txt", dfd, "link.txt") == 0
+  ok   : ln == 8 && (lbuf[ln]=0, strcmp(lbuf, "file.txt") == 0)
+  ok   : linkat(dfd, "file.txt", dfd, "hard.txt", 0) == 0
+  ok   : fstatat(dfd, "hard.txt", &st, 0) == 0 && st.st_nlink == 2
+  ok   : renameat(dfd, "hard.txt", dfd, "renamed.txt") == 0
+  ok   : fstatat(dfd, "renamed.txt", &st, 0) == 0
+  ok   : mkdirat(dfd, "subdir", 0755) == 0
+  ok   : unlinkat(dfd, "subdir", AT_REMOVEDIR) == 0
+  ok   : getattrlistat(dfd, "file.txt", &al, &ab, sizeof(ab), 0) == 0
+  ok   : strcmp((char *)&ab.ref + ab.ref.attr_dataoffset, "file.txt") == 0
+  ok   : d != NULL
+  ok   : found
+  ok   : utimensat(dfd, "file.txt", times, 0) == 0
+  ok   : fstatat(dfd, "file.txt", &st, 0) == 0 && st.st_mtime == 1111111111
+  ok   : ffd >= 0
+  ok   : futimens(ffd, ftimes) == 0
+  ok   : fstatat(dfd, "file.txt", &st, 0) == 0 && st.st_mtime == 1333333333
+  ok   : pthread_chdir_np(tdir) == 0
+  ok   : getcwd(now, sizeof(now)) && strcmp(now, want) == 0
+  ok   : pthread_fchdir_np(-1) == 0
+  ok   : getcwd(now, sizeof(now)) && strcmp(now, before) == 0
+  ok   : n > 0 && strcmp(out, real) == 0
+  ok   : f != NULL
+  ok   : fread(rb, 1, 6, f) == 6 && strcmp(rb, "abcdef") == 0
+  ok   : f != NULL
+  ok   : sz == 6 && bufp && strcmp(bufp, "xyz123") == 0
+  ok   : notify_is_valid_token(0) == false
+  ok   : notify_is_valid_token(-1) == false
+  ok   : notify_register_check("org.mavericks-legacy-support.test.notify", &tok) == NOTIFY_STATUS_OK
+  ok   : notify_is_valid_token(tok) == true
+  ok   : notify_cancel(tok) == NOTIFY_STATUS_OK
+  ok   : notify_is_valid_token(tok) == false
+  ok   : _Generic(qos_class_self(), qos_class_t: 1, default: 0)
+  ok   : _Generic(qos_class_main(), qos_class_t: 1, default: 0)
+  ok   : QOS_MIN_RELATIVE_PRIORITY == -15
+  ok   : qos_class_self() == QOS_CLASS_UNSPECIFIED
+  ok   : qos_class_main() == QOS_CLASS_UNSPECIFIED
+  ok   : pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0) == ENOTSUP
+  ok   : pthread_get_qos_class_np(pthread_self(), &qos, &relpri) == ENOTSUP
+  ok   : qos == QOS_CLASS_BACKGROUND && relpri == -3
+  ok   : pthread_attr_init(&attr) == 0
+  ok   : pthread_attr_set_qos_class_np(&attr, QOS_CLASS_UTILITY, 0) == ENOTSUP
+  ok   : pthread_attr_get_qos_class_np(&attr, &qos, &relpri) == ENOTSUP
+  ok   : override == NULL
+FAILED (1 checks)

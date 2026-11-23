@@ -1,0 +1,312 @@
+name: release
+
+on:
+  push:
+    branches-ignore: ['renovate/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      repackage:
+        description: "Publish a packaging-only .N+1 even though this declared state is released"
+        type: boolean
+        default: false
+      reconcile:
+        description: "Set by the nightly reconcile backstop"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: >-
+    release-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      ver: ${{ steps.ver.outputs.ver }}
+      publish: ${{ steps.ver.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install mavericks-shipyard
+        uses: Mavergreen/shipyard/.github/actions/install@v1
+
+      - name: The pkg test reads its payload with cpio
+        run: command -v cpio || { sudo apt-get update -qq && sudo apt-get install -y -qq cpio; }
+
+      - name: Record the pre-build tree
+        run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh" --record
+
+      - name: Version (YYYYMMDD.N) + publish decision
+        id: ver
+        env:
+          REPACKAGE: ${{ inputs.repackage }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ver="$(sh "$SHIPYARD_SCRIPTS/self-upstream-version.sh")"
+          pub=no
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              if [ "$REPACKAGE" = true ]; then
+                pub=yes
+              else
+                digest="$(sh "$SHIPYARD_SCRIPTS/release-state.sh")"
+                answer="$(sh "$SHIPYARD_SCRIPTS/release-needed.sh" --digest "$digest" --version "$ver")"
+                echo "release-needed: $answer"
+                if [ "$answer" = PUBLISH ]; then pub=yes; fi
+              fi
+            fi
+          fi
+          printf '%s\n' "$ver" > VERSION
+          { echo "ver=$ver"; echo "publish=$pub"; } >> "$GITHUB_OUTPUT"
+          echo "version=$ver publish=$pub"
+
+      - name: Build out of tree
+        run: echo "MAVERICKS_BUILD_ROOT=$RUNNER_TEMP/mm-build" >> "$GITHUB_ENV"
+
+      - name: Build the library
+        run: sh build/build-lib.sh
+
+      # spec: tests/helpers/built.sh -- runtime tests build here and run on a 10.9 guest (on-mavericks),
+      #       against the installed pkg; nothing x86_64 runs on this runner
+      - name: Every host-agnostic test runs, and none skips
+        env:
+          RECAULK_TEST_PHASE: build
+        run: sh "$SHIPYARD_SCRIPTS/run-repo-tests.sh" --strict-host
+
+      # platform: upload-artifact drops the executable bit, so the build tree travels as a tarball
+      - name: The build tree the guest runs the tests from
+        run: |
+          set -eu
+          B="$MAVERICKS_BUILD_ROOT/$(basename "$PWD")"
+          (cd "$B" && tar -czf "$RUNNER_TEMP/recaulk-tests.tgz" stage test-bin work/macports-legacy-support-*)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recaulk-tests
+          if-no-files-found: error
+          path: ${{ runner.temp }}/recaulk-tests.tgz
+
+      - name: Build the Sparkle updater
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          app="$(sh build/build-updater.sh "$VER")"
+          [ -x "$app/Contents/MacOS/recaulk-updater" ] || { echo "::error::build-updater.sh did not print a built app: $app"; exit 1; }
+          echo "APP=$app" >> "$GITHUB_ENV"
+
+      - name: clang22's Mach-O readers, for the steps that read what was built
+        run: |
+          set -eu
+          CL="$(sh build/fetch-clang22.sh)"
+          { echo "LIPO=$CL/bin/llvm-lipo"; echo "OTOOL=$CL/bin/llvm-otool"; echo "NM=$CL/bin/llvm-nm"; echo "STRINGS=$CL/bin/llvm-strings"; } >> "$GITHUB_ENV"
+
+      - name: The updater must not link the library it updates, and carries this version
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          # platform: otool -L's first line is the binary's own path, which contains "recaulk"; skip it
+          "$OTOOL" -L "$APP/Contents/MacOS/recaulk-updater" | sed 1d | tee "$RUNNER_TEMP/updater-otool.txt"
+          ! grep -Eq 'librecaulk|libRecaulkSystem' "$RUNNER_TEMP/updater-otool.txt" \
+            || { echo "::error::the updater links the library it updates"; exit 1; }
+          got="$(sed -n '/<key>CFBundleVersion<\/key>/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}' "$APP/Contents/Info.plist")"
+          [ "$got" = "$VER" ] || { echo "::error::updater CFBundleVersion $got is not $VER"; exit 1; }
+
+      - name: Package the .pkg
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          pkg="$(UPD_APP="$APP" VERSION="$VER" sh build/package-pkg.sh)"
+          [ -f "$pkg" ] || { echo "::error::package-pkg.sh did not print a pkg path: $pkg"; exit 1; }
+          mkdir -p dist
+          cp "$pkg" "$(dirname "$pkg")/build-info-release.txt" dist/
+          cp "$(. build/lib.sh && recaulk_build_dir)/stage/usr/local/mavergreen/recaulk/share/recaulk/notices.tsv" dist/recaulk-notices.tsv
+
+      - name: Exactly one .pkg, named recaulk-<version>.pkg
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          set -- dist/*.pkg
+          [ $# -eq 1 ] && [ "$1" = "dist/recaulk-$VER.pkg" ] \
+            || { echo "::error::dist must hold exactly dist/recaulk-$VER.pkg, got: $*"; exit 1; }
+
+      - name: The ingredient pins are declared consistently
+        run: sh "$SHIPYARD_SCRIPTS/check-ingredient-pins.sh"
+
+      - name: Release notes
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          sh "$SHIPYARD_SCRIPTS/release-notes.sh" --tag "$VER" --version "$VER" \
+            --product Recaulk --min-os 10.9.5 --out dist/RELEASE_NOTES.md
+
+      - name: Record the declared state in the notes
+        if: steps.ver.outputs.publish == 'yes'
+        run: |
+          set -eu
+          digest="$(sh "$SHIPYARD_SCRIPTS/release-state.sh")"
+          sh "$SHIPYARD_SCRIPTS/release-state-record.sh" --notes-file dist/RELEASE_NOTES.md --digest "$digest"
+
+      - name: Unsigned stand-in feeds (never published)
+        if: steps.ver.outputs.publish != 'yes'
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: sh "$SHIPYARD_SCRIPTS/stand-in-feeds.sh" dist "$VER"
+
+      - name: EdDSA-sign the .pkg + write recaulk.xml
+        if: steps.ver.outputs.publish == 'yes'
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          printenv SPARKLE_PRIVATE_KEY | grep -q . || { echo "::error::SPARKLE_PRIVATE_KEY secret not set"; exit 1; }
+          PKG="dist/recaulk-$VER.pkg"
+          [ -f "$PKG" ] || { echo "::error::no $PKG to sign"; exit 1; }
+          sh "$SHIPYARD_SCRIPTS/sign_and_appcast.sh" \
+            --product recaulk --feed-dir dist \
+            --channel-title "Recaulk for Mavericks" --version "$VER" \
+            --pkg-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/$VER/$(basename "$PKG")" \
+            --notes-file dist/RELEASE_NOTES.md --pkg "$PKG" --min-os 10.9.5
+
+      - name: Artifact conformance
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+        run: |
+          set -eu
+          facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" dist "$VER")"
+          printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
+
+      - name: The feed is an upgrade on its line
+        if: steps.ver.outputs.publish == 'yes'
+        env:
+          VER: ${{ steps.ver.outputs.ver }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          [ -f dist/recaulk.xml ] || { echo "::error::no dist/recaulk.xml"; exit 1; }
+          sh "$SHIPYARD_SCRIPTS/assert_appcast_upgradeable.sh" --appcast dist/recaulk.xml \
+            --version "$VER" --tag-glob '[0-9]*.[0-9]*'
+
+      - name: The build must not have written into the source tree
+        run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recaulk
+          if-no-files-found: error
+          path: dist/*
+
+  # spec: tests/guest/run-runtime-tests.sh -- this run's pkg installed on a real 10.9.5 guest
+  #       (Mavergreen/mavericks-vm), then each runtime test's runtime half against it, with the build tree
+  #       the build job made; a skip (77) fails here. A fork's pull request gets no secrets, so cannot boot
+  #       the guest, and never publishes: it skips this.
+  on-mavericks:
+    needs: [build]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: recaulk-tests
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: recaulk
+          path: dist
+      - name: Unpack the build tree into the workspace the guest gets
+        run: mkdir -p mm-build/recaulk && tar -xzf "$RUNNER_TEMP/recaulk-tests.tgz" -C mm-build/recaulk
+      - name: Install this run's pkg on Mac OS X 10.9, run the runtime tests against it and launch the updater
+        uses: Mavergreen/mavericks-vm@v1
+        env:
+          RECAULK_VERSION: ${{ needs.build.outputs.ver }}
+          # spec: tests/kext-runtime-test.sh -- this guest is disposable, so its runtime half may load kexts
+          RECAULK_KEXT_LOAD: '1'
+        with:
+          image-key: ${{ secrets.MAVERICKS_VM_KEY }}
+          envs: RECAULK_VERSION RECAULK_KEXT_LOAD
+          copyback: false
+          debug-on-error: true
+          # spec: README.md "Tests" -- the provider's real-delivery tests launch apps, which needs an Aqua session
+          aqua-session: true
+          run: |
+            set -eu
+            sw_vers
+            sudo -n true || { echo "the guest's user cannot sudo without a password, and installer needs root"; exit 1; }
+            if [ -x /usr/local/bin/mavergreen ] && [ -f /usr/local/mavergreen/recaulk/mavergreen.plist ]; then sudo /usr/local/bin/mavergreen uninstall recaulk; fi
+            if pkgutil --pkg-info dev.mavergreen.recaulk >/dev/null 2>&1; then sudo pkgutil --forget dev.mavergreen.recaulk; fi
+            if [ -e /usr/local/mavergreen/recaulk ] || pkgutil --pkg-info dev.mavergreen.recaulk >/dev/null 2>&1; then
+              echo "a Recaulk the image carried survived its removal, so the tests could not prove this run's pkg installed"; exit 1
+            fi
+            sudo installer -pkg "dist/recaulk-$RECAULK_VERSION.pkg" -target /
+            /usr/local/bin/mavergreen check
+            got="$(/usr/libexec/PlistBuddy -c 'Print :version' /usr/local/mavergreen/recaulk/mavergreen.plist)"
+            [ "$got" = "$RECAULK_VERSION" ] || { echo "the installed Recaulk is $got, not this run's $RECAULK_VERSION"; exit 1; }
+            # platform: 10.9's ssh PATH lacks /usr/local/bin; the helper runs its command as this user inside Aqua (sudo -E)
+            RECAULK_BUILD="$PWD/mm-build/recaulk" RECAULK_INSTALLED=/usr/local/mavergreen/recaulk /usr/local/bin/guest-macosx-aqua sh tests/guest/run-runtime-tests.sh
+            sh build/launch-updater.sh
+
+  scan:
+    needs: [build]
+    if: always() && needs.build.outputs.publish == 'yes' && github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+    uses: Mavergreen/shipyard/.github/workflows/scan-for-key.yml@v1
+    with:
+      artifact: recaulk
+    secrets:
+      SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+
+  publish:
+    needs: [build, scan, on-mavericks]
+    if: needs.build.outputs.publish == 'yes' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: Mavergreen/shipyard/.github/workflows/publish-release.yml@v1
+    with:
+      version: ${{ needs.build.outputs.ver }}
+      artifact: recaulk
+
+  retry:
+    needs: [build, publish]
+    if: always() && needs.publish.result == 'failure'
+    permissions:
+      contents: read
+      actions: write
+    uses: Mavergreen/shipyard/.github/workflows/retry-release.yml@v1
+    with:
+      version: ${{ needs.build.outputs.ver }}
+
+  required:
+    name: required (release)
+    if: always()
+    needs: [build, on-mavericks, scan, publish, retry]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Mavergreen/shipyard/.github/actions/required-gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}

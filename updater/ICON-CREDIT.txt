@@ -1,0 +1,13 @@
+recaulk-updater.icns is a neutral placeholder: a plain gradient tile, no third-party
+artwork, no trademark, no claim.
+
+At install time the postinstall replaces it with Mac OS X's own framework icon, taken from the
+machine the package is installed on (CoreTypes.bundle). That is deliberate: this project ships no
+Apple artwork in its payload, the same rule magic-trackpad2 follows for its bezel art. A machine
+missing every candidate simply keeps the placeholder.
+
+The MacPorts logo is NOT used here. It is a wordmark with no square symbol -- illegible as an icon at
+32px -- and while it is 3-clause BSD (Vincent Habchi and MacPorts, redistribution permitted with the
+copyright notice), that licence's no-endorsement clause makes a project's own mark a poor choice for
+the identity of a separately-distributed package. "MacPorts" appears in this product's description,
+which is accurate referential use; the artwork stays theirs.

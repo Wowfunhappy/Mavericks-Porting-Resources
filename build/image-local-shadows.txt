@@ -1,0 +1,31 @@
+# Fixes to functions 10.9 has (README): each is a HIDDEN definition, in librecaulk.a, of a name 10.9 already exports.
+# It binds only inside the image that links Recaulk and replaces nothing for any other image. A weak one
+# also yields to libRecaulkSystem.dylib's public override of the same name, in the one link that has both.
+# Exact and reviewed: tests/rule-backfills-add-only.sh fails on any hidden copy of a system export not
+# listed here, on any listed name that is not hidden, and on any entry nothing defines any more.
+# One per line: <member> <symbol> <reason>.
+recaulk-cxxabi_pointer_catch.o __ZTVN10__cxxabiv119__pointer_type_infoE pointer handlers catch by LLVM 22's rules, with one runtime and one exception state
+recaulk-cxxabi_pointer_catch.o __ZTVN10__cxxabiv129__pointer_to_member_type_infoE member-pointer handlers catch by LLVM 22's rules, with one runtime and one exception state
+recaulk-posix_spawn_chdir.o _posix_spawn carries out the chdir actions 10.9's posix_spawn lacks, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-posix_spawn_chdir.o _posix_spawnp carries out the chdir actions 10.9's posix_spawnp lacks, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_init forgets a reused actions object's recorded chdir actions, weak for the same reason
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_destroy forgets a destroyed actions object's recorded chdir actions, weak for the same reason
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_addclose keeps an actions object's recorded chdir actions when libSystem reallocs the object, weak for the same reason
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_adddup2 keeps an actions object's recorded chdir actions when libSystem reallocs the object, weak for the same reason
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_addinherit_np keeps an actions object's recorded chdir actions when libSystem reallocs the object, weak for the same reason
+recaulk-posix_spawn_chdir.o _posix_spawn_file_actions_addopen keeps an actions object's recorded chdir actions when libSystem reallocs the object, weak for the same reason
+recaulk-pselect.o _pselect waits without losing a signal 10.9's mask-then-select pselect can lose, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-pselect.o _pselect$1050 waits without losing a signal 10.9's mask-then-select pselect can lose, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-pselect.o _pselect$DARWIN_EXTSN waits without losing a signal 10.9's mask-then-select pselect can lose, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-pselect.o _pselect$DARWIN_EXTSN$NOCANCEL waits without losing a signal 10.9's mask-then-select pselect can lose, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-pselect.o _pselect$NOCANCEL waits without losing a signal 10.9's mask-then-select pselect can lose, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-libm_fma.o _fma rounds a*b+c once, as 10.9's fma does not (its sign is wrong when a*b and c cancel), weak so libRecaulkSystem.dylib's public override wins there
+recaulk-libm_fmal.o _fmal rounds a*b+c once, as 10.9's fmal does not (it overflows when only a*b would, and drops tiny products), weak for the same reason
+recaulk-libm_truncl.o _truncl keeps the sign of a zero result, which 10.9's truncl takes from a register it never set, weak for the same reason
+recaulk-socket_close.o _close closes a socket without hanging when another thread is entering a read on it, which 10.9's close can, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-socket_close.o _close$NOCANCEL closes a socket without hanging when another thread is entering a read on it, weak for the same reason
+recaulk-socket_close.o _dup2 replaces a socket without hanging when another thread is entering a read on it, weak for the same reason
+recaulk-dispatch_global_qos.o _dispatch_get_global_queue gives a QoS class a global queue, which 10.9's answers with NULL, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-dispatch_inactive.o _dispatch_queue_create creates a queue suspended for an initially inactive attribute, which 10.9's has none of, weak so libRecaulkSystem.dylib's public override wins there
+recaulk-dispatch_inactive.o _dispatch_resume counts the first resume of an inactive queue or a source as its activation, so a dispatch_activate after it does not over-resume, weak for the same reason
+recaulk-pthread_get_stacksize_np.o _pthread_get_stacksize_np gives the main thread the stack the kernel gave it (round_page of LC_MAIN stacksize or RLIMIT_STACK), not 10.9's 512 KiB, weak so libRecaulkSystem.dylib's public override wins there
