@@ -1,5 +1,35 @@
 # libSystemWrapper build recipe
 
+The maintained implementation now lives in the `recaulk/` submodule. Build and
+package it under the historical loader name with:
+
+```sh
+sh build_libsystem_wrapper.sh /path/to/libSystemWrapper.dylib
+```
+
+This runs `build_recaulk.sh`, copies its `libRecaulkSystem.dylib`, and changes only
+the install name to `@loader_path/libSystemWrapper.dylib`. It retains the
+libSystem reexport and compatibility/current versions. The former
+`mavericks-legacy-support/lib/libMavericksLegacySupport.a` recipe below predates
+the migration and is retained as historical background; that archive is no
+longer present.
+
+Add missing system APIs to `recaulk/src/backfills/`, expose declarations through
+`recaulk/src/include/` and `recaulk/build/declarations.txt`, and add contract tests
+in `recaulk/tests/`. `mkostemps` is required by Claude Code 2.1.337. Its creation
+flags are applied atomically by `open`, including `O_CLOEXEC`.
+
+Claude Code 2.1.339 also requires upstream Recaulk commit `4cc59dc` or later:
+its `getsegmentdata` fix returns the real `__PAGEZERO` address and size, which
+JavaScriptCore uses to validate the low-address guard region for AOT code.
+The launcher must preserve the original executable's `LC_UUID`, which that
+runtime uses as its build ID. Reinstall from a pristine binary if an older
+launcher already stripped the UUID; rebuilding this library cannot restore it.
+
+---
+
+# libSystemWrapper build recipe
+
 Builds a `libSystemWrapper.dylib` that re-exports 10.9's `libSystem.B.dylib`
 while adding the modern libSystem symbols a 10.14+-SDK binary expects. Every
 one of those additions now comes from a **single source of truth** —

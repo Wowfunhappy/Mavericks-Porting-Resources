@@ -3,3 +3,39 @@ Warning: This repository consists almost entirely of AI generated code that a hu
 Occasionally, I'll ask Claude to try to get modern macOS binaries working on Mac OS X 10.9 Mavericks. It succeeds surprisingly frequently. The first time it did this, I was really surprised, but it has worked several times now: https://github.com/Wowfunhappy/Celeste-64-Patched-For-Mavericks
 
 When Claude succeeds, I ask it to identify anything it created which could be reused on a future project (which is usually almost everything), and save it back to this repo. Then, on future projects, I provide this repo to Claude as a starting point.
+
+AVXEmu
+
+The maintained emulator is the avxemu/ Git submodule:
+https://github.com/mavergreen/avxemu
+Initialize it with: git submodule update --init avxemu recaulk shipyard
+
+On Mavericks with the Apple command-line tools installed:
+  sh build_avxemu.sh build    # build libavxemu.dylib
+  sh build_avxemu.sh test     # build and run upstream's CTest suite (default)
+  sh build_avxemu.sh install  # test, then replace the sibling Mavericks Forever/public/claude dylib
+An optional second argument to install selects another public directory.
+To compare a current patched Claude executable under forced emulation:
+  CLAUDE_BIN="$HOME/.local/bin/claude" .mavergreen-work/cache/shipyard/bin/shipyard-ctest --test-dir .mavergreen-work/build/avxemu -R '^claude-trampoline$' --output-on-failure
+
+Setting CLAUDE_BIN for the entire suite also enables upstream's optional
+claude-decode and claude-hardware scripts. They assume one __TEXT,__text section;
+newer split-layout binaries such as 2.1.339 need their actual code section
+extracted separately for those corpus checks. Also, patchdiff currently adds
+the scanner's -1 rejection results into its patch count: on 2.1.337, excluding
+629 rejected functions makes its count agree with all 31,060 valid F3-to-F0
+changes. These are test-harness limitations; claude-trampoline runs the
+executable directly.
+
+Build products and downloaded tools stay under .mavergreen-work/. The helper
+builds the pinned Recaulk and Shipyard submodules with pinned Clang 22 and uses Recaulk's software
+FMA without CPU dispatch; the finished dylib needs no separate Recaulk install.
+The old avxemu/build.sh is replaced by this top-level helper.
+AVXEMU_RECAULK_PREFIX can select an already-built Recaulk prefix to avoid
+rebuilding that dependency.
+
+The public Claude installer loads libavxemu.dylib only on CPUs without AVX2.
+On an AVX2 development machine, the hardware oracles, injected faults and
+forced-trampoline Claude tests exercise emulation, but cannot establish full
+compatibility with a physical AVX1-only Mac. Upstream's threadtest skips on
+AVX2 hardware; final application acceptance still requires the older CPU.

@@ -4,3 +4,6 @@
 [submodule "shipyard"]
 	path = shipyard
 	url = https://github.com/Mavergreen/shipyard
+[submodule "avxemu"]
+	path = avxemu
+	url = https://github.com/mavergreen/avxemu
