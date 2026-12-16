@@ -350,7 +350,7 @@
     ]
   }, 
   "IOKit": {
-    "archive": "mavericks-legacy-support/lib/libMavericksLegacySupport.a", 
+    "archive": "recaulk",
     "compatibility_version": "1.0.0", 
     "current_version": "275.0.0", 
     "framework": "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit", 
@@ -452,7 +452,7 @@
     ]
   }, 
   "Security": {
-    "archive": "mavericks-legacy-support/lib/libMavericksLegacySupport.a", 
+    "archive": "recaulk",
     "compatibility_version": "1.0.0", 
     "current_version": "61901.60.40", 
     "framework": "/System/Library/Frameworks/Security.framework/Versions/A/Security", 
@@ -747,11 +747,11 @@
     ]
   }, 
   "libc++": {
-    "archive": "/Users/Jonathan/Developer/Compilers/build/clang-22-build/lib/libc++.a", 
+    "archive": "libc++",
     "compatibility_version": "1.0.0", 
     "current_version": "2000.67.0", 
     "extra_archives": [
-      "mavericks-legacy-support/lib/libMavericksLegacySupport.a"
+      "recaulk"
     ], 
     "framework": "/usr/lib/libc++.1.dylib", 
     "kind": "wrapper", 
@@ -801,7 +801,7 @@
     ]
   }, 
   "libobjc.A.dylib": {
-    "archive": "mavericks-legacy-support/lib/libMavericksLegacySupport.a", 
+    "archive": "recaulk",
     "compatibility_version": "1.0.0", 
     "current_version": "228.0.0", 
     "framework": "/usr/lib/libobjc.A.dylib", 
