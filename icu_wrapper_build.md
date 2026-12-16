@@ -1,11 +1,60 @@
-# libicucoreWrapper build recipe
+# Using modern ICU on Mavericks
 
-Builds a `libicucoreWrapper.dylib` that provides modern ICU symbols (for
-Intl.*, break iteration, etc.) while remaining ABI-compatible with Apple's
-unversioned `libicucore`. Pick this over stub libraries that return
-`U_UNSUPPORTED_ERROR` for missing APIs — real ICU is always better: stubs
-give you runtime errors the host binary wasn't prepared to see, while a
-proper build just works.
+For x86_64 clients of the unversioned ICU C API, try the
+[standalone ICU archive](https://github.com/Mavergreen/icu/releases)
+first. No installer or system library replacement is needed. Keep the
+source recipe below for other build requirements. See the
+[build provenance](https://github.com/Mavergreen/icu/blob/main/PROVENANCE.md).
+
+Download the macos-x86_64.tar.gz and SHA256SUMS from the same release
+into a fresh directory. For example, with release 79.1-mavericks.13:
+
+```sh
+archive=icu-79.1-mavericks.13-macos-x86_64.tar.gz
+awk -v f="$archive" '$2==f {print $1 "  " f}' SHA256SUMS |
+    shasum -a 256 -c - && tar xzf "$archive"
+```
+
+Set ICU to the absolute path of the extracted icu-79.1-mavericks.13
+directory and DRYDOCK_PREFIX to Drydock’s extracted directory. From
+this repo on Mavericks run:
+
+```sh
+DRYDOCK_PREFIX="$DRYDOCK_PREFIX" sh tests/icu-wrapper.sh "$ICU"
+```
+
+With the above release and Drydock 0.14.0 the test printed
+`ICU relocation passed`. It checked grapheme boundaries, list formatting
+and number formatting beside CoreFoundation after moving the client and
+library. This covers the fixture only.
+
+## Try a copy of a port
+
+1. Keep the original app intact. In a disposable copy, set INPUT to the
+   loading executable or dylib. Inspect `otool -L "$INPUT"` for the exact
+   dependency and required compatibility version. Compare it with
+   `otool -L "$ICU/lib/libicucore.dylib"` (76.1.0 in the tested archive).
+2. Run `"$DRYDOCK_PREFIX/bin/drydock-macho-rewrite" imports "$INPUT"`.
+   Compare each symbol bound to that dependency with
+   `nm -gU "$ICU/lib/libicucore.dylib"`. Stop if the report is incomplete,
+   the required version is too high, a name is missing, or the app needs
+   ICU C++ exports.
+3. For an input loading /usr/lib/libicucore.A.dylib, choose a new output
+   beside the input. Place the library beside the **loading image**, even
+   when that image is a plugin. Use fresh destination names.
+
+```sh
+cp "$ICU/lib/libicucore.dylib" "$(dirname "$INPUT")/libicucoreWrapper.dylib"
+echo 'dylib replace /usr/lib/libicucore.A.dylib @loader_path/libicucoreWrapper.dylib' |
+    "$DRYDOCK_PREFIX/bin/drydock-macho-rewrite" "$INPUT" "$OUTPUT"
+otool -L "$OUTPUT"
+```
+
+Check signing requirements before launching the modified copy. Run the
+app’s actual text operations with DYLD_PRINT_LIBRARIES=1 and verify the
+sibling loads. To roll back, discard the test copy.
+
+## Alternative source build for the historical wrapper name
 
 Two steps: build ICU 78 statically, then link a dylib that force-loads it.
 
