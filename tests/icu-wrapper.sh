@@ -24,15 +24,16 @@ clang -std=c11 -mmacosx-version-min=10.9 -I"$prefix/include" "$here/icu-client.c
 awk 'NR==FNR { names[$NF]=1; next }
      $4=="@rpath/libicucore.dylib" {
          if (!($5 in names) || $5 ~ /^__Z/) exit 1
-         count++
+         seen[$5]=1
      }
-     END { if (!count) exit 1 }' "$tmp/exports" "$tmp/imports"
+     END { if (!seen["_ubrk_clone"] || !seen["_ulistfmt_openForType"] ||
+               !seen["_unumf_openForSkeletonAndLocale"]) exit 1 }' "$tmp/exports" "$tmp/imports"
 echo 'dylib replace @rpath/libicucore.dylib @loader_path/libicucoreWrapper.dylib' |
     "$drydock" "$tmp/input" "$tmp/bundle/client"
 otool -L "$tmp/bundle/client" | grep -F '@loader_path/libicucoreWrapper.dylib'
 mv "$tmp/bundle" "$tmp/moved bundle"
 unset DYLD_LIBRARY_PATH DYLD_FALLBACK_LIBRARY_PATH DYLD_INSERT_LIBRARIES
-DYLD_PRINT_LIBRARIES=1 "$tmp/moved bundle/client" 2>"$tmp/images" || { cat "$tmp/images" >&2; exit 1; }
+DYLD_PRINT_LIBRARIES=1 "$tmp/moved bundle/client" "$tmp/moved bundle/libicucoreWrapper.dylib" 2>"$tmp/images" || { cat "$tmp/images" >&2; exit 1; }
 grep -F '/moved bundle/libicucoreWrapper.dylib' "$tmp/images"
 if grep -F '/usr/local/mavergreen/' "$tmp/images"; then exit 1; fi
 echo "ICU relocation passed"

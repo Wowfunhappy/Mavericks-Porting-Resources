@@ -1,13 +1,27 @@
 // Exercise the C ABI beside CoreFoundation, which may load Apple's ICU.
 #include <CoreFoundation/CoreFoundation.h>
 #include <assert.h>
+#include <dlfcn.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <string.h>
 #include <unicode/ubrk.h>
 #include <unicode/ulistformatter.h>
 #include <unicode/unumberformatter.h>
 
-int main(void) {
+static void provider(const void *address, const char *sibling) {
+    Dl_info info;
+    struct stat expected, actual;
+    assert(dladdr(address, &info));
+    assert(!stat(sibling, &expected) && !stat(info.dli_fname, &actual));
+    assert(expected.st_dev == actual.st_dev && expected.st_ino == actual.st_ino);
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 2);
+    provider(ubrk_clone, argv[1]);
+    provider(ulistfmt_openForType, argv[1]);
+    provider(unumf_openForSkeletonAndLocale, argv[1]);
     assert(CFStringGetLength(CFSTR("abc")) == 3);
     UErrorCode err = U_ZERO_ERROR;
     const UChar text[] = {'a', 0x301, 'b'};
