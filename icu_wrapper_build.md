@@ -80,10 +80,16 @@ To check the release against the checkout's required symbols, run:
 sh icu/build/check-symbols.sh nm "$ICU/lib/libicucore.dylib" icu/symbols.txt
 ```
 
-With both at 79.1-mavericks.13 this printed
+With the 79.1-mavericks.13 archive and the symbol list at 2465afd this printed
 `symbols: 1138 required, all exported (1635 exported)`.
 Use `icu/symbols.txt` for a quick lookup. Check the actual library with
 `nm -gU` before ruling out a symbol.
+
+To build without Shipyard, follow [ICU’s contributor instructions](https://github.com/Mavergreen/icu/blob/2465afda02149509a75a30036b11c2f99552b490/README.md#contributor-build).
+Supply the ICU sources, clang22 and the 10.9 SDK. Use absolute paths for the
+checkout and inputs, following the character restrictions in that guide. In `icu/`, run `make`, then `make test`.
+Use `icu/out/` as the prefix for the same wrapper test. Run `make clean`
+inside `icu/` to remove the build.
 
 The submodule pin and downloaded archive can change independently. Record
 both the checkout commit and release tag when reporting a mismatch.
