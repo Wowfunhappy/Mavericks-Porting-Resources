@@ -52,7 +52,7 @@ unsupported opaque `kDNSServiceAttrAllowFailover` attribute.
 
 The wrapper sits between the target binary and 10.9's libSystem: the binary has
 its `LC_LOAD_DYLIB` for `/usr/lib/libSystem.B.dylib` rewritten to
-`@loader_path/libSystemWrapper.dylib` (see `change_dylib.c`), and the wrapper
+`@loader_path/libSystemWrapper.dylib` (see `drydock/compat/README.md`), and the wrapper
 re-exports libSystem plus the library's additions.
 
 ## Prerequisites

@@ -39,3 +39,16 @@ On an AVX2 development machine, the hardware oracles, injected faults and
 forced-trampoline Claude tests exercise emulation, but cannot establish full
 compatibility with a physical AVX1-only Mac. Upstream's threadtest skips on
 AVX2 hardware; final application acceptance still requires the older CPU.
+
+Mach-O tools (Drydock)
+
+Run git submodule update --init drydock for the source and examples.
+For new patches, see drydock/README.md for drydock-macho-rewrite recipes.
+For ready-to-run tools on Mavericks, extract drydock-<version>-macos-universal.tar.gz
+from https://github.com/Mavergreen/drydock/releases and put its bin
+directory on PATH. Keep the files in bin together.
+
+Drydock supplies compatibility commands named add_version_min, change_dylib,
+fix_macho, patch_macho, rename_segment and retag_swift_classes. Call these
+directly in place of compiling the old C files. See drydock/compat/README.md
+for flag translations and behavior differences.

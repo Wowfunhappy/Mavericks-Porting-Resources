@@ -7,3 +7,6 @@
 [submodule "avxemu"]
 	path = avxemu
 	url = https://github.com/mavergreen/avxemu
+[submodule "drydock"]
+	path = drydock
+	url = https://github.com/Mavergreen/drydock
