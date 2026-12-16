@@ -18,15 +18,16 @@ AVXEmu
 
 The maintained emulator is the avxemu/ Git submodule:
 https://github.com/mavergreen/avxemu
-Initialize it with: git submodule update --init avxemu recaulk shipyard
+Initialize it with: git submodule update --init avxemu recaulk
 
-On Mavericks with the Apple command-line tools installed:
+On Mavericks with the Apple command-line tools and CMake 3.25 or newer
+(cmake and ctest on PATH):
   sh build_avxemu.sh build    # build libavxemu.dylib
   sh build_avxemu.sh test     # build and run upstream's CTest suite (default)
   sh build_avxemu.sh install  # test, then replace the sibling Mavericks Forever/public/claude dylib
 An optional second argument to install selects another public directory.
 To compare a current patched Claude executable under forced emulation:
-  CLAUDE_BIN="$HOME/.local/bin/claude" .mavergreen-work/cache/shipyard/bin/shipyard-ctest --test-dir .mavergreen-work/build/avxemu -R '^claude-trampoline$' --output-on-failure
+  CLAUDE_BIN="$HOME/.local/bin/claude" ctest --test-dir avxemu/obj -R '^claude-trampoline$' --output-on-failure
 
 Setting CLAUDE_BIN for the entire suite also enables upstream's optional
 claude-decode and claude-hardware scripts. They assume one __TEXT,__text section;
@@ -37,13 +38,12 @@ the scanner's -1 rejection results into its patch count: on 2.1.337, excluding
 changes. These are test-harness limitations; claude-trampoline runs the
 executable directly.
 
-Build products and downloaded tools stay under .mavergreen-work/. The helper
-builds Recaulk with the Apple tools, then uses Shipyard and pinned Clang 22
-to build AVXEmu. AVXEmu uses Recaulk's software FMA without CPU dispatch.
-The finished dylib needs no separate Recaulk install.
-The old avxemu/build.sh is replaced by this top-level helper.
-AVXEMU_RECAULK_PREFIX can select an already-built Recaulk prefix to avoid
-rebuilding that dependency.
+The helper builds Recaulk, then runs AVXEmu's standalone Makefile.
+AVXEmu builds in avxemu/obj/ and stages its library in avxemu/out/lib/.
+The helper also copies it to .mavergreen-work/build/avxemu/libavxemu.dylib.
+AVXEmu uses Recaulk's software FMA without CPU dispatch. The finished
+dylib needs no separate Recaulk install. Set AVXEMU_RECAULK_PREFIX to
+an absolute Recaulk prefix to skip building that dependency.
 
 The public Claude installer loads libavxemu.dylib only on CPUs without AVX2.
 On an AVX2 development machine, the hardware oracles, injected faults and
