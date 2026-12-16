@@ -4,10 +4,16 @@ Occasionally, I'll ask Claude to try to get modern macOS binaries working on Mac
 
 When Claude succeeds, I ask it to identify anything it created which could be reused on a future project (which is usually almost everything), and save it back to this repo. Then, on future projects, I provide this repo to Claude as a starting point.
 
+Building from source
+
+Recaulk, AVXEmu and Drydock all support make, make test and make clean
+inside their submodules. See below for prerequisites and helper scripts.
+
 Recaulk
 
 For missing APIs, see recaulk/README.md. On Mavericks with the Apple
-command-line tools, run sh build_recaulk.sh build (or test). The helper
+command-line tools, run sh build_recaulk.sh build. For the test suite,
+put python3 on PATH and run sh build_recaulk.sh test. The helper
 initializes a missing submodule. After pulling updates, run
   git submodule update --init recaulk
 The build needs no Shipyard and writes to
@@ -43,7 +49,10 @@ AVXEmu builds in avxemu/obj/ and stages its library in avxemu/out/lib/.
 The helper also copies it to .mavergreen-work/build/avxemu/libavxemu.dylib.
 AVXEmu uses Recaulk's software FMA without CPU dispatch. The finished
 dylib needs no separate Recaulk install. Set AVXEMU_RECAULK_PREFIX to
-an absolute Recaulk prefix to skip building that dependency.
+an absolute Recaulk prefix to skip building that dependency. For direct
+make commands inside avxemu/, export that variable first. For example,
+after building Recaulk with the helper, run this from the repo root:
+  export AVXEMU_RECAULK_PREFIX="$PWD/.mavergreen-work/build/recaulk/out"
 
 The public Claude installer loads libavxemu.dylib only on CPUs without AVX2.
 On an AVX2 development machine, the hardware oracles, injected faults and
@@ -54,6 +63,9 @@ AVX2 hardware; final application acceptance still requires the older CPU.
 Mach-O tools (Drydock)
 
 Run git submodule update --init drydock for the source and examples.
+To build the rewriter and compatibility commands with the Apple tools
+plus CMake and CTest 3.16 or newer, run make -C drydock test. The tools
+are in drydock/out/bin/. Keep drydock/out/share/ alongside bin/.
 For new patches, see drydock/README.md for drydock-macho-rewrite recipes.
 For ready-to-run tools on Mavericks, extract drydock-<version>-macos-universal.tar.gz
 from https://github.com/Mavergreen/drydock/releases and put its bin

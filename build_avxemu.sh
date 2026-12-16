@@ -40,6 +40,10 @@ export CMAKE_BUILD_PARALLEL_LEVEL="${JOBS:-2}"
 
 # Preserve the helper's output path and replace mapped libraries by rename.
 publish() {
+    if [ -d "$1/libavxemu.dylib" ]; then
+        echo "build_avxemu: $1/libavxemu.dylib is a directory" >&2
+        exit 1
+    fi
     TEMP=$(mktemp "$1/.libavxemu.XXXXXX")
     trap 'rm -f "$TEMP"' EXIT HUP INT TERM
     cp "$ROOT/avxemu/out/lib/libavxemu.dylib" "$TEMP"
