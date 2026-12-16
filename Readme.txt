@@ -4,6 +4,16 @@ Occasionally, I'll ask Claude to try to get modern macOS binaries working on Mac
 
 When Claude succeeds, I ask it to identify anything it created which could be reused on a future project (which is usually almost everything), and save it back to this repo. Then, on future projects, I provide this repo to Claude as a starting point.
 
+Recaulk
+
+For missing APIs, see recaulk/README.md. On Mavericks with the Apple
+command-line tools, run sh build_recaulk.sh build (or test). The helper
+initializes a missing submodule. After pulling updates, run
+  git submodule update --init recaulk
+The build needs no Shipyard and writes to
+.mavergreen-work/build/recaulk/out/. Use sh build_libsystem_wrapper.sh
+for the historical libSystemWrapper.dylib name.
+
 AVXEmu
 
 The maintained emulator is the avxemu/ Git submodule:
@@ -28,8 +38,9 @@ changes. These are test-harness limitations; claude-trampoline runs the
 executable directly.
 
 Build products and downloaded tools stay under .mavergreen-work/. The helper
-builds the pinned Recaulk and Shipyard submodules with pinned Clang 22 and uses Recaulk's software
-FMA without CPU dispatch; the finished dylib needs no separate Recaulk install.
+builds Recaulk with the Apple tools, then uses Shipyard and pinned Clang 22
+to build AVXEmu. AVXEmu uses Recaulk's software FMA without CPU dispatch.
+The finished dylib needs no separate Recaulk install.
 The old avxemu/build.sh is replaced by this top-level helper.
 AVXEMU_RECAULK_PREFIX can select an already-built Recaulk prefix to avoid
 rebuilding that dependency.

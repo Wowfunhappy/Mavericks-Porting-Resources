@@ -5,7 +5,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 sh "$ROOT/build_recaulk.sh" build
-BUILT="$ROOT/.mavergreen-work/build/recaulk/stage/usr/local/mavergreen/recaulk/lib/libRecaulkSystem.dylib"
+BUILT="$ROOT/.mavergreen-work/build/recaulk/out/lib/libRecaulkSystem.dylib"
 OUT="${1:-$ROOT/.mavergreen-work/libSystemWrapper.dylib}"
 # Copy and rename so a running consumer keeps its existing mapped inode.
 TMP="$OUT.tmp.$$"
