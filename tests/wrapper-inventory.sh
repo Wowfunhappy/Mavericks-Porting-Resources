@@ -35,5 +35,5 @@ while read -r src; do
     filename=$(basename "$src" | tr -d '"')
     grep -Fq "$filename" recipes/ex-zodiac.md
 done <"$scratch/blocks"
-"$dir/Ex-Zodiac"
+"$dir/Ex-Zodiac" "$dir/libcxxWrapper.dylib"
 echo "all eight wrapper IDs and loads checked"
