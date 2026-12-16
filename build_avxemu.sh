@@ -27,7 +27,7 @@ export MAVERGREEN_DRYDOCK_INSTALLED="$WORK/no-installed-drydock"
 
 # 10.9's fma has incorrect cancellation results. Recaulk supplies its exact
 # software implementation; CPU dispatch must stay out of the emulator itself.
-RECAULK="${AVXEMU_RECAULK_PREFIX:-$WORK/build/recaulk/stage/usr/local/mavergreen/recaulk}"
+RECAULK="${AVXEMU_RECAULK_PREFIX:-$WORK/build/recaulk/out}"
 if [ -z "${AVXEMU_RECAULK_PREFIX:-}" ]; then
     if ! sh "$ROOT/build_recaulk.sh" build > "$WORK/avxemu-recaulk.log" 2>&1; then
         tail -40 "$WORK/avxemu-recaulk.log" >&2; exit 1
@@ -36,7 +36,10 @@ fi
 [ -f "$RECAULK/lib/librecaulk.a" ] && [ -f "$RECAULK/include/recaulk/recaulk/_names_math.h" ] \
     || { echo "build_avxemu: incomplete Recaulk prefix: $RECAULK" >&2; exit 1; }
 CLANG22="$(sh "$ROOT/recaulk/build/fetch-clang22.sh")"
-CMAKE="$CACHE/cmake/bin/cmake"
+# AVXEmu needs CMake even when the caller supplies a Recaulk prefix.
+CMAKE_DIR="$(sh "$SHIPYARD_SCRIPTS/fetch_product_pkg.sh" cmake \
+    "$(tr -d ' \t\n' < "$ROOT/shipyard/components/cmake/version")" "$CACHE/cmake")"
+CMAKE="$CMAKE_DIR/bin/cmake"
 SHIPYARD="$CACHE/shipyard"
 # Install the pinned Shipyard modules beside the cached CMake product, as its
 # launcher requires. This is a workspace-local install, with no updater.
