@@ -10,3 +10,6 @@
 [submodule "drydock"]
 	path = drydock
 	url = https://github.com/Mavergreen/drydock
+[submodule "icu"]
+	path = icu
+	url = https://github.com/Mavergreen/icu

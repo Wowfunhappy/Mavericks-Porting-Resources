@@ -50,9 +50,46 @@ echo 'dylib replace /usr/lib/libicucore.A.dylib @loader_path/libicucoreWrapper.d
 otool -L "$OUTPUT"
 ```
 
-Check signing requirements before launching the modified copy. Run the
-app’s actual text operations with DYLD_PRINT_LIBRARIES=1 and verify the
+Confirm the output loads `@loader_path/libicucoreWrapper.dylib` and retains
+the other expected dependencies. In the **disposable copy only**, put the
+verified output at the original loading image’s path so the app actually
+uses it. This applies to plugins and dylibs too.
+
+```sh
+mv "$OUTPUT" "$INPUT"
+```
+
+Check executable permissions and signing requirements before launching
+the modified copy. Run the app’s actual text operations with DYLD_PRINT_LIBRARIES=1 and verify the
 sibling loads. To roll back, discard the test copy.
+
+## Inspect or contribute to Mavergreen ICU
+
+The standalone walkthrough works without initializing any submodules.
+For the build scripts and tests, run these commands from the repo root:
+
+```sh
+git submodule update --init icu
+git -C icu rev-parse HEAD
+grep -Fx _ubrk_clone icu/symbols.txt
+```
+
+To check the release against the checkout's required symbols, run:
+
+```sh
+sh icu/build/check-symbols.sh nm "$ICU/lib/libicucore.dylib" icu/symbols.txt
+```
+
+With both at 79.1-mavericks.13 this printed
+`symbols: 1138 required, all exported (1635 exported)`.
+Use `icu/symbols.txt` for a quick lookup. Check the actual library with
+`nm -gU` before ruling out a symbol.
+
+The submodule pin and downloaded archive can change independently. Record
+both the checkout commit and release tag when reporting a mismatch.
+See `icu/build/` and `icu/tests/` for reusable changes to contribute to
+[Mavergreen/icu](https://github.com/Mavergreen/icu). Keep app-specific
+rewrite instructions here.
 
 ## Alternative source build for the historical wrapper name
 

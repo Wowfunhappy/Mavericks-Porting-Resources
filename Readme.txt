@@ -63,3 +63,8 @@ Drydock supplies compatibility commands named add_version_min, change_dylib,
 fix_macho, patch_macho, rename_segment and retag_swift_classes. Call these
 directly in place of compiling the old C files. See drydock/compat/README.md
 for flag translations and behavior differences.
+
+Unicode and formatting (ICU)
+
+See icu_wrapper_build.md for the standalone release and a Drydock example.
+For the build scripts, symbol list and tests, run git submodule update --init icu.
