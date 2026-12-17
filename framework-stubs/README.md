@@ -46,9 +46,15 @@ From the repo root with the Apple command-line tools and Python 2.7 or 3:
     bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
     bash framework-stubs/tests/wrappers.sh
 
-AppKit, Foundation and CoreVideo now require the Recaulk build above.
-CoreVideo re-exports the system framework and takes all its additions from
-the archive. Check callers that use NULL for unknown color codes. For example,
+AppKit, Foundation, CoreServices and CoreVideo require the Recaulk build
+above. CoreServices and CoreVideo re-export their system frameworks and
+take all their additions from the archive.
+
+For CoreServices bundle lookup, pass a non-NULL identifier and inspect the
+error only on failure. Success now leaves the error slot untouched. A NULL
+identifier previously cleared the slot and now reports paramErr.
+
+Check CoreVideo callers that use NULL for unknown color codes. For example,
 the color primaries lookup now returns `ColorPrimaries#3` for code 3 and
 still returns NULL for 2.
 

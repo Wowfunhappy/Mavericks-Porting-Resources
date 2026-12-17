@@ -236,15 +236,18 @@
     ]
   }, 
   "CoreServices": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.0.0", 
     "current_version": "1226.0.0", 
     "framework": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices", 
     "kind": "wrapper", 
     "library": "libCoreServicesWrapper.dylib", 
     "link_frameworks": [
-      "CoreServices"
-    ], 
-    "source": "CoreServicesWrapper.m", 
+      "CoreServices",
+      "CoreFoundation"
+    ],
+    "source": null,
     "symbols": [
       "_LSCopyApplicationURLsForBundleIdentifier"
     ]

@@ -24,14 +24,14 @@ for major in 2 3; do
     fi
     echo "Checking Python $major with $(command -v "$py")"
     export PYTHON="$py"
-    bash "$build" "$tmp" Security IOKit libobjc.A.dylib AppKit Foundation CoreVideo
+    bash "$build" "$tmp" Security IOKit libobjc.A.dylib AppKit Foundation CoreVideo CoreServices
     "$py" "$tests/manifest.py" nm
     mkdir -p "$tmp/bad"
     printf '#!/bin/sh\nexit 43\n' >"$tmp/bad/nm"
     chmod +x "$tmp/bad/nm"
     if PATH="$tmp/bad:$PATH" bash "$build" "$tmp" IOKit 2>"$tmp/error"; then exit 1; fi
     grep -q 43 "$tmp/error"
-    "$py" "$tests/manifest.py" "$tmp" Security IOKit libobjc.A.dylib AppKit Foundation CoreVideo
+    "$py" "$tests/manifest.py" "$tmp" Security IOKit libobjc.A.dylib AppKit Foundation CoreVideo CoreServices
 done
 [ -n "$PYTHON" ] || { echo "Python required" >&2; exit 1; }
 # A stale archive must fail at link time, even if the file exists.
@@ -41,6 +41,9 @@ ar rcs "$tmp/stale/lib/librecaulk.a" "$tmp/stale/empty.o"
 if RECAULK_PREFIX="$tmp/stale" bash "$build" "$tmp/stale" CoreVideo 2>"$tmp/error"; then exit 1; fi
 grep -q '_CVBufferCopyAttachments' "$tmp/error"
 
+clang "$tests/bundle-urls.c" -L"$tmp" -lCoreServicesWrapper -framework CoreFoundation \
+    -Wl,-rpath,"$tmp" -o "$tmp/bundle-urls"
+"$tmp/bundle-urls"
 clang "$tests/color.c" -framework CoreFoundation -L"$tmp" -lCoreVideoWrapper -Wl,-rpath,"$tmp" -o "$tmp/color"
 "$tmp/color"
 if "$tmp/load" "$tmp/libIOKitWrapper.dylib" _deliberatelyAbsent >"$tmp/missing" 2>/dev/null; then exit 1; fi
