@@ -20,9 +20,9 @@ def definitions(listing):
 
 
 def archive(key):
-    if key == 'recaulk':
+    if key in ('recaulk', 'recaulk-objc'):
         prefix = os.environ.get('RECAULK_PREFIX', DEFAULT)
-        path = os.path.join(prefix, 'lib', 'librecaulk.a') if prefix else ''
+        path = os.path.join(prefix, 'lib', 'lib%s.a' % key) if prefix else ''
         hint = 'run sh build_recaulk.sh build at the repo root or set RECAULK_PREFIX'
     elif key == 'libc++':
         path = os.environ.get('LIBCXX_ARCHIVE', '')
@@ -78,6 +78,10 @@ def build(out, name, entry):
             for symbol in sorted(needed):
                 args.extend(['-u', symbol])
             args.append(path)
+        if entry.get('recaulk_objc_root'):
+            # Pull in just the selected provider and keep its helpers private.
+            args.extend(['-u', entry['recaulk_objc_root'], archive('recaulk-objc'),
+                         '-Wl,-unexported_symbol,___recaulk_objc_*'])
         for extra in entry.get('extra_archives', []):
             args.append(archive(extra))
     elif name == 'Network':

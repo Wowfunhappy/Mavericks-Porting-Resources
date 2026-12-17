@@ -59,6 +59,13 @@ the color primaries lookup now returns `ColorPrimaries#3` for code 3 and
 still returns NULL for 2.
 
 Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
+Foundation also needs lib/librecaulk-objc.a from the same build. Its
+Foundation group adds missing NSString substring searches and NSLocale
+languageCode and countryCode methods. Existing methods take precedence.
+Both substring searches now return NO for an empty search string.
+Pass a non-nil string. On Mavericks, the new methods raise
+NSInvalidArgumentException for nil where the old category returned YES.
+
 Set PYTHON to select an interpreter. A standalone stub such as CryptoKit
 needs neither Recaulk nor a C++ archive. For the libc++ entry, also set
 LIBCXX_ARCHIVE to a Mavericks-targeted libc++.a. The optional filesystem

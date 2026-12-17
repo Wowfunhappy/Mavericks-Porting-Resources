@@ -292,24 +292,3 @@ static void EHMaybeLogMissingSelectors(void) {
     if (!getenv("EH_LOG_MISSING_SELECTORS")) return;
     _dyld_register_func_for_add_image(EHInstallForwardingLogging);
 }
-
-// ---- NSString substring test (10.10) ----
-
-@implementation NSString (EHContainsString)
-
-- (BOOL)containsString:(NSString *)str {
-    // An empty needle is contained in every string, which is what
-    // -rangeOfString: reports by returning NSNotFound for it.
-    if ([str length] == 0) return YES;
-    return [self rangeOfString:str].location != NSNotFound;
-}
-
-- (BOOL)localizedCaseInsensitiveContainsString:(NSString *)str {
-    if ([str length] == 0) return YES;
-    return [self rangeOfString:str
-                      options:NSCaseInsensitiveSearch
-                        range:NSMakeRange(0, [self length])
-                       locale:[NSLocale currentLocale]].location != NSNotFound;
-}
-
-@end

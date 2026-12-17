@@ -341,6 +341,7 @@
     ]
   }, 
   "Foundation": {
+    "recaulk_objc_root": "___recaulk_objc_activate_foundation",
     "archive": "recaulk",
     "require_symbols": true,
     "compatibility_version": "300.0.0", 
