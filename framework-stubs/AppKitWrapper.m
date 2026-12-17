@@ -86,18 +86,6 @@ NSString * const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdent
 
 // ---- hand-written ----
 
-// Font weights are plain CGFloat constants; these are the documented values.
-const CGFloat NSFontWeightUltraLight = -0.80;
-const CGFloat NSFontWeightLight      = -0.40;
-const CGFloat NSFontWeightRegular    =  0.00;
-const CGFloat NSFontWeightMedium     =  0.23;
-const CGFloat NSFontWeightSemibold   =  0.30;
-const CGFloat NSFontWeightBold       =  0.40;
-
-// Sentinels meaning "no preference"; both are documented values.
-const CGFloat NSViewNoIntrinsicMetric = -1.0;
-const CGFloat NSSplitViewItemUnspecifiedDimension = CGFLOAT_MAX;
-
 // Converts a rect from a view's coordinates to screen coordinates for
 // accessibility. 10.9 has every piece of this; only the convenience is new.
 NSRect NSAccessibilityFrameInView(NSView *parentView, NSRect frame) {
@@ -158,7 +146,8 @@ static void EHInstallAppearanceFallback(void) {
 @implementation NSFont (EHWeightedSystemFonts)
 
 + (NSFont *)systemFontOfSize:(CGFloat)size weight:(CGFloat)weight {
-    NSFont *font = (weight >= NSFontWeightSemibold)
+    // Keep the original cutoff for callers passing a literal 0.30.
+    NSFont *font = (weight >= 0.30)
                  ? [NSFont boldSystemFontOfSize:size]
                  : [NSFont systemFontOfSize:size];
     // systemFontOfSize: itself returns nil for a non-positive size, and a
