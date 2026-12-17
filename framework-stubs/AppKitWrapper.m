@@ -729,24 +729,6 @@ static void EHInstallStackViewHiddenHandling(void) {
     eh_original_stack_layout = (void (*)(id, SEL))previous;
 }
 
-// -[NSGraphicsContext CGContext], added in 10.10.
-//
-// 10.9 exposes the same object through -graphicsPort, typed void *. Code
-// written against the newer name gets nothing back here, and then draws into a
-// null context, which CoreGraphics reports once per call:
-//
-//   <Error>: CGContextDrawLinearGradient: invalid context 0x0. This is a
-//   serious error...
-//
-// Nothing crashes -- the drawing simply does not happen, so vector artwork and
-// gradients come out blank. The two are the same context; only the accessor is
-// new.
-@implementation NSGraphicsContext (EHCGContext)
-- (CGContextRef)CGContext {
-    return (CGContextRef)[self graphicsPort];
-}
-@end
-
 // ---- NSViewController lifecycle and containment (10.10) ----
 //
 // 10.9's NSViewController loads a view and stops there. Everything added in

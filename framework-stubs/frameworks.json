@@ -29,6 +29,7 @@
     ]
   }, 
   "AppKit": {
+    "recaulk_objc_root": "___recaulk_objc_activate_graphics_port",
     "archive": "recaulk",
     "require_symbols": true,
     "compatibility_version": "45.0.0", 

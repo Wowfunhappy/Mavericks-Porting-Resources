@@ -41,6 +41,10 @@ ar rcs "$tmp/stale/lib/librecaulk.a" "$tmp/stale/empty.o"
 if RECAULK_PREFIX="$tmp/stale" bash "$build" "$tmp/stale" CoreVideo 2>"$tmp/error"; then exit 1; fi
 grep -q '_CVBufferCopyAttachments' "$tmp/error"
 
+clang -fobjc-arc "$tests/appkit.m" -framework AppKit -o "$tmp/appkit"
+"$tmp/appkit" "$tmp/libAppKitWrapper.dylib"
+"$tmp/appkit" "$tmp/libAppKitWrapper.dylib" existing
+
 clang -fobjc-arc "$tests/foundation.m" -framework Foundation -o "$tmp/foundation"
 "$tmp/foundation" "$tmp/libFoundationWrapper.dylib"
 "$tmp/foundation" "$tmp/libFoundationWrapper.dylib" existing

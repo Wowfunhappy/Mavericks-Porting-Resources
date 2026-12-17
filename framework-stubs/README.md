@@ -59,8 +59,9 @@ the color primaries lookup now returns `ColorPrimaries#3` for code 3 and
 still returns NULL for 2.
 
 Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
-Foundation also needs lib/librecaulk-objc.a from the same build. Its
-Foundation group adds missing NSString substring searches and NSLocale
+AppKit and Foundation also need lib/librecaulk-objc.a from the same build.
+AppKit adds the missing NSGraphicsContext CGContext accessor, which returns
+the graphics port. The Foundation group adds missing NSString substring searches and NSLocale
 languageCode and countryCode methods. Existing methods take precedence.
 Both substring searches now return NO for an empty search string.
 Pass a non-nil string. On Mavericks, the new methods raise
