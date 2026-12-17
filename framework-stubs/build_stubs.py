@@ -78,10 +78,11 @@ def build(out, name, entry):
             for symbol in sorted(needed):
                 args.extend(['-u', symbol])
             args.append(path)
-        if entry.get('recaulk_objc_root'):
-            # Pull in just the selected provider and keep its helpers private.
-            args.extend(['-u', entry['recaulk_objc_root'], archive('recaulk-objc'),
-                         '-Wl,-unexported_symbol,___recaulk_objc_*'])
+        if entry.get('recaulk_objc_roots'):
+            # Pull in only the selected groups and keep their helpers private.
+            for root in entry['recaulk_objc_roots']:
+                args.extend(['-u', root])
+            args.extend([archive('recaulk-objc'), '-Wl,-unexported_symbol,___recaulk_objc_*'])
         for extra in entry.get('extra_archives', []):
             args.append(archive(extra))
     elif name == 'Network':

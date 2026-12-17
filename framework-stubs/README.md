@@ -61,7 +61,13 @@ still returns NULL for 2.
 Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
 AppKit and Foundation also need lib/librecaulk-objc.a from the same build.
 AppKit adds the missing NSGraphicsContext CGContext accessor, which returns
-the graphics port. The Foundation group adds missing NSString substring searches and NSLocale
+the graphics port. It also supplies NSAccessibilityFrameInView and the
+NSTextField, NSButton and NSImageView convenience constructors. A nil view
+leaves the rectangle unchanged. Image views start with a zero frame and
+use the image size as their intrinsic size. If any constructor is already
+present on a class, Recaulk leaves that entire class's constructor group alone.
+
+The Foundation group adds missing NSString substring searches and NSLocale
 languageCode and countryCode methods. Existing methods take precedence.
 Both substring searches now return NO for an empty search string.
 Pass a non-nil string. On Mavericks, the new methods raise

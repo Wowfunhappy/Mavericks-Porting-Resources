@@ -17,12 +17,25 @@ int main(int argc, char **argv) {
         Class cls = [NSGraphicsContext class];
         if (custom && !class_addMethod(cls, port, (IMP)existingPort, "^{CGContext=}16@0:8"))
             return 2;
-        if (!dlopen(argv[1], RTLD_NOW | RTLD_LOCAL)) {
+        void *wrapper = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+        if (!wrapper) {
             fprintf(stderr, "%s\n", dlerror());
             return 1;
         }
         if (custom && [cls instanceMethodForSelector:port] != (IMP)existingPort) {
             fprintf(stderr, "AppKit wrapper replaced an existing CGContext method\n");
+            return 1;
+        }
+        NSRect (*convert)(NSView *, NSRect) = dlsym(wrapper, "NSAccessibilityFrameInView");
+        NSRect input = NSMakeRect(3, 7, 23, 11);
+        if (!convert || !NSEqualRects(convert(nil, input), input)) {
+            fprintf(stderr, "Unexpected accessibility rectangle for a nil view\n");
+            return 1;
+        }
+        if (![NSTextField respondsToSelector:@selector(wrappingLabelWithString:)] ||
+            ![NSButton respondsToSelector:@selector(buttonWithTitle:image:target:action:)] ||
+            ![NSImageView respondsToSelector:@selector(imageViewWithImage:)]) {
+            fprintf(stderr, "Missing AppKit constructor group\n");
             return 1;
         }
         NSBitmapImageRep *bmp = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL

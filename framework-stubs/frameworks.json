@@ -29,7 +29,12 @@
     ]
   }, 
   "AppKit": {
-    "recaulk_objc_root": "___recaulk_objc_activate_graphics_port",
+    "recaulk_objc_roots": [
+      "___recaulk_objc_activate_graphics_port",
+      "___recaulk_objc_activate_text_field_factories",
+      "___recaulk_objc_activate_button_factories",
+      "___recaulk_objc_activate_image_view_factories"
+    ],
     "archive": "recaulk",
     "require_symbols": true,
     "compatibility_version": "45.0.0", 
@@ -342,7 +347,9 @@
     ]
   }, 
   "Foundation": {
-    "recaulk_objc_root": "___recaulk_objc_activate_foundation",
+    "recaulk_objc_roots": [
+      "___recaulk_objc_activate_foundation"
+    ],
     "archive": "recaulk",
     "require_symbols": true,
     "compatibility_version": "300.0.0", 
