@@ -46,6 +46,12 @@ From the repo root with the Apple command-line tools and Python 2.7 or 3:
     bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
     bash framework-stubs/tests/wrappers.sh
 
+AppKit, Foundation and CoreVideo now require the Recaulk build above.
+CoreVideo re-exports the system framework and takes all its additions from
+the archive. Check callers that use NULL for unknown color codes. For example,
+the color primaries lookup now returns `ColorPrimaries#3` for code 3 and
+still returns NULL for 2.
+
 Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
 Set PYTHON to select an interpreter. A standalone stub such as CryptoKit
 needs neither Recaulk nor a C++ archive. For the libc++ entry, also set

@@ -29,6 +29,8 @@
     ]
   }, 
   "AppKit": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "45.0.0", 
     "current_version": "2685.30.107", 
     "framework": "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit", 
@@ -259,15 +261,18 @@
     ]
   }, 
   "CoreVideo": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.2.0", 
     "current_version": "726.2.0", 
     "framework": "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo", 
     "kind": "wrapper", 
     "library": "libCoreVideoWrapper.dylib", 
     "link_frameworks": [
-      "CoreVideo"
-    ], 
-    "source": "CoreVideoWrapper.m", 
+      "CoreVideo",
+      "CoreFoundation"
+    ],
+    "source": null,
     "symbols": [
       "_CVBufferCopyAttachments", 
       "_CVColorPrimariesGetStringForIntegerCodePoint", 
@@ -333,6 +338,8 @@
     ]
   }, 
   "Foundation": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "300.0.0", 
     "current_version": "4201.0.0", 
     "framework": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation", 

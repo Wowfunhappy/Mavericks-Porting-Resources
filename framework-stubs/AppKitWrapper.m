@@ -5,6 +5,7 @@
 // so this file is maintained by hand and not regenerated.
 #import <Cocoa/Cocoa.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 
 // A stub class has to tolerate any selector a real caller uses. Declaring
 // only the class would abort the process with "unrecognized selector" the
@@ -78,13 +79,10 @@ NSString * const NSImageNameTouchBarPauseTemplate = @"NSImageNameTouchBarPauseTe
 NSString * const NSImageNameTouchBarPlayTemplate = @"NSImageNameTouchBarPlayTemplate";
 NSString * const NSImageNameTouchBarRecordStopTemplate = @"NSImageNameTouchBarRecordStopTemplate";
 NSString * const NSImageNameTouchBarSearchTemplate = @"NSImageNameTouchBarSearchTemplate";
-NSString * const NSPasteboardTypeFileURL = @"public.file-url";
-NSString * const NSPasteboardTypeURL = @"public.url";
 NSString * const NSTextListMarkerDecimal = @"decimal";
 NSString * const NSTextListMarkerDisc = @"disc";
 NSString * const NSTouchBarItemIdentifierFlexibleSpace = @"NSTouchBarItemIdentifierFlexibleSpace";
 NSString * const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdentifierOtherItemsProxy";
-NSString * const NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification = @"NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification";
 
 // ---- hand-written ----
 
@@ -117,16 +115,11 @@ STUB_CLASS(NSHapticFeedbackManager)
 // Appearance names 10.9 does not have. 10.9 ships only Aqua, Content and
 // LightContent -- no dark mode, no vibrancy.
 //
-// These keep their real values. Giving them Aqua's value instead makes
+// Recaulk supplies the real appearance names. Giving them Aqua's value instead makes
 // +appearanceNamed: return something, but it also makes every "is this the
 // dark appearance?" test succeed, because the running appearance really is
 // named NSAppearanceNameAqua. An app that asks then paints its dark palette
 // -- light text -- onto a light background, and the window renders blank.
-//
-// The nil is fixed where it actually arises, in +appearanceNamed:, below.
-NSString * const NSAppearanceNameDarkAqua = @"NSAppearanceNameDarkAqua";
-NSString * const NSAppearanceNameVibrantDark = @"NSAppearanceNameVibrantDark";
-NSString * const NSAppearanceNameVibrantLight = @"NSAppearanceNameVibrantLight";
 
 // +[NSAppearance appearanceNamed:] returns nil for a name this OS does not
 // know, and callers do not expect nil: it travels until something rejects it.

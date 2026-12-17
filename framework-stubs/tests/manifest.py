@@ -37,7 +37,14 @@ def check(directory, name):
         direct -= {'_objc_' + op + 'Weak' for op in
                    ('copy', 'destroy', 'init', 'load', 'move', 'store')}
         direct.remove('_objc_loadWeakRetained')
-    assert exports == direct, exports ^ direct
+    if name in ('AppKit', 'Foundation'):
+        # The hand-written sources also export Objective-C classes and metaclasses.
+        assert direct <= exports, direct - exports
+        extras = exports - direct
+        assert all(s.startswith(('_OBJC_CLASS_$_', '_OBJC_METACLASS_$_'))
+                   for s in extras), extras
+    else:
+        assert exports == direct, exports ^ direct
     subprocess.check_call([os.path.join(directory, 'load'), path] + entry['symbols'])
 
 

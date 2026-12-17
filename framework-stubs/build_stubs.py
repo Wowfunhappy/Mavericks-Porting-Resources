@@ -55,12 +55,13 @@ def build(out, name, entry):
 
     source = entry.get('source', name + 'Stub.m')
     driver = 'clang'
-    if source.endswith('.cpp'):
-        driver = 'clang++'
-        args.append('-std=c++11')
-    elif source.endswith('.m') and entry.get('arc', True):
-        args.append('-fobjc-arc')
-    args.append(os.path.join(HERE, source))
+    if source is not None:
+        if source.endswith('.cpp'):
+            driver = 'clang++'
+            args.append('-std=c++11')
+        elif source.endswith('.m') and entry.get('arc', True):
+            args.append('-fobjc-arc')
+        args.append(os.path.join(HERE, source))
 
     frameworks = entry.get('link_frameworks', ['Foundation'])
     if kind == 'wrapper':
@@ -69,10 +70,12 @@ def build(out, name, entry):
             args.append('-Wl,-alias,%s,%s' % (original, alias))
         if entry.get('archive'):
             path = archive(entry['archive'])
-            # Request only members supplying declared names. Some names come
-            # from the real framework or the wrapper source instead.
-            have = definitions(subprocess.check_output(['nm', '-g', path]))
-            for symbol in sorted(have.intersection(entry['symbols'])):
+            # Force every required name to resolve even with a stale archive.
+            needed = set(entry['symbols'])
+            if not entry.get('require_symbols'):
+                have = definitions(subprocess.check_output(['nm', '-g', path]))
+                needed.intersection_update(have)
+            for symbol in sorted(needed):
                 args.extend(['-u', symbol])
             args.append(path)
         for extra in entry.get('extra_archives', []):

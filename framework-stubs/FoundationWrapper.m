@@ -49,14 +49,6 @@ NSString * const NSPresentationIntentAttributeName = @"NSPresentationIntent";
 
 // ---- hand-written ----
 
-// NSEdgeInsets exists on 10.9; these two helpers do not.
-const NSEdgeInsets NSEdgeInsetsZero = {0.0, 0.0, 0.0, 0.0};
-
-BOOL NSEdgeInsetsEqual(NSEdgeInsets a, NSEdgeInsets b) {
-    return a.top == b.top && a.left == b.left &&
-           a.bottom == b.bottom && a.right == b.right;
-}
-
 // Kept from an earlier port: a file-protection class that has no effect on
 // 10.9 (there is no data protection), but whose symbol binaries still bind.
 NSString * const NSFileProtectionComplete = @"NSFileProtectionComplete";
