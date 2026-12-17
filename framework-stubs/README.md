@@ -36,4 +36,29 @@ kept because a data constant can be reproduced exactly rather than stubbed.
 
 Only ObjC class symbols are synthesised automatically. A missing C function is
 reported, never invented: a no-op that returns the wrong answer is worse than a
-link error. Those belong in `mavericks-legacy-support` with a real implementation.
+link error. Put reusable implementations in Recaulk and add a behavior test.
+
+## Build selected wrappers on Mavericks
+
+From the repo root with the Apple command-line tools and Python 2.7 or 3:
+
+    sh build_recaulk.sh build
+    bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
+    bash framework-stubs/tests/wrappers.sh
+
+Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
+Set PYTHON to select an interpreter. A standalone stub such as CryptoKit
+needs neither Recaulk nor a C++ archive. For the libc++ entry, also set
+LIBCXX_ARCHIVE to a Mavericks-targeted libc++.a. The optional filesystem
+test uses the corresponding Clang 22 driver at ../bin/clang++ relative to
+the archive directory, or CXX22. The trust test uses the Recaulk checkout's
+local fixtures and needs access to the system trust services.
+
+A resolved name only establishes linkage. In particular, Recaulk reports
+unsupported CMS timestamp policy and certificate transparency operations.
+Its sec_trust_copy_ref and sec_protocol_metadata_access_ocsp_response
+return NULL and false respectively. Check what the application requires.
+
+Select names explicitly. The historical libSystem.B.dylib entry still
+requires the retired legacy archive, so the all-entries build is incomplete.
+See ../libsystem_wrapper_build.md for the separate one-file Recaulk helper.
