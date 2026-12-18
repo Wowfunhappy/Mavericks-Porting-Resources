@@ -44,14 +44,6 @@
 
 #import <VideoToolbox/VideoToolbox.h>
 
-// Property keys. A key's identity is all that matters: 10.9's encoder does not
-// recognise any of these and returns an error for them, which is correct --
-// they all name encoder features 10.9 lacks.
-const CFStringRef kVTCompressionPropertyKey_BaseLayerFrameRateFraction = CFSTR("BaseLayerFrameRateFraction");
-const CFStringRef kVTCompressionPropertyKey_MaxAllowedFrameQP = CFSTR("MaxAllowedFrameQP");
-const CFStringRef kVTEncodeFrameOptionKey_BaseFrameQP = CFSTR("BaseFrameQP");
-const CFStringRef kVTVideoEncoderSpecification_EnableLowLatencyRateControl = CFSTR("EnableLowLatencyRateControl");
-
 // Registers a decoder shipped alongside the app. 10.9 has no such mechanism;
 // reporting failure lets the caller fall back to the built-in decoders.
 OSStatus VTRegisterSupplementalVideoDecoderIfAvailable(CMVideoCodecType codecType) {

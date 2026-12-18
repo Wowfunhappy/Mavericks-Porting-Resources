@@ -42,9 +42,3 @@ STUB_CLASS(UNNotificationSound)
 STUB_CLASS(UNTextInputNotificationAction)
 STUB_CLASS(UNTextInputNotificationResponse)
 STUB_CLASS(UNUserNotificationCenter)
-
-// Data constants. A caller may compare or log these, so where the real
-// value is known it is reproduced exactly; otherwise the symbol names
-// itself, which keeps it unique and greppable.
-NSString * const UNNotificationDefaultActionIdentifier = @"com.apple.UNNotificationDefaultActionIdentifier";
-NSString * const UNNotificationDismissActionIdentifier = @"com.apple.UNNotificationDismissActionIdentifier";

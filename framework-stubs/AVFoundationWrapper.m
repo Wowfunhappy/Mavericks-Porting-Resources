@@ -42,20 +42,3 @@
     @end
 STUB_CLASS(AVAudioApplication)
 STUB_CLASS(AVCaptureDeviceDiscoverySession)
-
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const AVAudioApplicationInputMuteStateChangeNotification = @"AVAudioApplicationInputMuteStateChangeNotification";
-NSString * const AVCaptureDeviceTypeBuiltInWideAngleCamera = @"AVCaptureDeviceTypeBuiltInWideAngleCamera";
-NSString * const AVCaptureDeviceTypeContinuityCamera = @"AVCaptureDeviceTypeContinuityCamera";
-NSString * const AVCaptureDeviceTypeDeskViewCamera = @"AVCaptureDeviceTypeDeskViewCamera";
-NSString * const AVCaptureDeviceTypeExternal = @"AVCaptureDeviceTypeExternal";
-NSString * const AVCaptureDeviceTypeExternalUnknown = @"AVCaptureDeviceTypeExternalUnknown";
-NSString * const AVCaptureSessionInterruptionEndedNotification = @"AVCaptureSessionInterruptionEndedNotification";
-NSString * const AVCaptureSessionWasInterruptedNotification = @"AVCaptureSessionWasInterruptedNotification";
-NSString * const AVVideoAllowFrameReorderingKey = @"AllowFrameReordering";
-NSString * const AVVideoCodecTypeH264 = @"avc1";
-NSString * const AVVideoCodecTypeHEVC = @"hvc1";
-NSString * const AVVideoExpectedSourceFrameRateKey = @"ExpectedFrameRate";
-NSString * const AVVideoH264EntropyModeCABAC = @"CABAC";
-NSString * const AVVideoH264EntropyModeKey = @"H264EntropyMode";

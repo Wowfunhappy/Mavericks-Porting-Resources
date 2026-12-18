@@ -43,23 +43,7 @@ STUB_CLASS(NSDateComponentsFormatter)
 STUB_CLASS(NSPresentationIntent)
 STUB_CLASS(NSURLQueryItem)
 
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const NSPresentationIntentAttributeName = @"NSPresentationIntent";
-
 // ---- hand-written ----
-
-// NSEdgeInsets exists on 10.9; these two helpers do not.
-const NSEdgeInsets NSEdgeInsetsZero = {0.0, 0.0, 0.0, 0.0};
-
-BOOL NSEdgeInsetsEqual(NSEdgeInsets a, NSEdgeInsets b) {
-    return a.top == b.top && a.left == b.left &&
-           a.bottom == b.bottom && a.right == b.right;
-}
-
-// Kept from an earlier port: a file-protection class that has no effect on
-// 10.9 (there is no data protection), but whose symbol binaries still bind.
-NSString * const NSFileProtectionComplete = @"NSFileProtectionComplete";
 
 // Assigning nil through a dictionary subscript.
 //
@@ -300,24 +284,3 @@ static void EHMaybeLogMissingSelectors(void) {
     if (!getenv("EH_LOG_MISSING_SELECTORS")) return;
     _dyld_register_func_for_add_image(EHInstallForwardingLogging);
 }
-
-// ---- NSString substring test (10.10) ----
-
-@implementation NSString (EHContainsString)
-
-- (BOOL)containsString:(NSString *)str {
-    // An empty needle is contained in every string, which is what
-    // -rangeOfString: reports by returning NSNotFound for it.
-    if ([str length] == 0) return YES;
-    return [self rangeOfString:str].location != NSNotFound;
-}
-
-- (BOOL)localizedCaseInsensitiveContainsString:(NSString *)str {
-    if ([str length] == 0) return YES;
-    return [self rangeOfString:str
-                      options:NSCaseInsensitiveSearch
-                        range:NSMakeRange(0, [self length])
-                       locale:[NSLocale currentLocale]].location != NSNotFound;
-}
-
-@end

@@ -5,6 +5,7 @@
 // so this file is maintained by hand and not regenerated.
 #import <Cocoa/Cocoa.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 
 // A stub class has to tolerate any selector a real caller uses. Declaring
 // only the class would abort the process with "unrecognized selector" the
@@ -68,47 +69,7 @@ STUB_SUBCLASS(NSTabViewController, NSViewController)
 // NSVisualEffectView is implemented further down: it needs real properties
 // and a background, not a forwarding stub.
 
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const NSCollectionElementKindSectionFooter = @"UICollectionElementKindSectionFooter";
-NSString * const NSCollectionElementKindSectionHeader = @"UICollectionElementKindSectionHeader";
-NSString * const NSImageNameTouchBarCommunicationAudioTemplate = @"NSImageNameTouchBarCommunicationAudioTemplate";
-NSString * const NSImageNameTouchBarCommunicationVideoTemplate = @"NSImageNameTouchBarCommunicationVideoTemplate";
-NSString * const NSImageNameTouchBarPauseTemplate = @"NSImageNameTouchBarPauseTemplate";
-NSString * const NSImageNameTouchBarPlayTemplate = @"NSImageNameTouchBarPlayTemplate";
-NSString * const NSImageNameTouchBarRecordStopTemplate = @"NSImageNameTouchBarRecordStopTemplate";
-NSString * const NSImageNameTouchBarSearchTemplate = @"NSImageNameTouchBarSearchTemplate";
-NSString * const NSPasteboardTypeFileURL = @"public.file-url";
-NSString * const NSPasteboardTypeURL = @"public.url";
-NSString * const NSTextListMarkerDecimal = @"decimal";
-NSString * const NSTextListMarkerDisc = @"disc";
-NSString * const NSTouchBarItemIdentifierFlexibleSpace = @"NSTouchBarItemIdentifierFlexibleSpace";
-NSString * const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdentifierOtherItemsProxy";
-NSString * const NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification = @"NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification";
-
 // ---- hand-written ----
-
-// Font weights are plain CGFloat constants; these are the documented values.
-const CGFloat NSFontWeightUltraLight = -0.80;
-const CGFloat NSFontWeightLight      = -0.40;
-const CGFloat NSFontWeightRegular    =  0.00;
-const CGFloat NSFontWeightMedium     =  0.23;
-const CGFloat NSFontWeightSemibold   =  0.30;
-const CGFloat NSFontWeightBold       =  0.40;
-
-// Sentinels meaning "no preference"; both are documented values.
-const CGFloat NSViewNoIntrinsicMetric = -1.0;
-const CGFloat NSSplitViewItemUnspecifiedDimension = CGFLOAT_MAX;
-
-// Converts a rect from a view's coordinates to screen coordinates for
-// accessibility. 10.9 has every piece of this; only the convenience is new.
-NSRect NSAccessibilityFrameInView(NSView *parentView, NSRect frame) {
-    if (!parentView) return NSZeroRect;
-    NSRect inWindow = [parentView convertRect:frame toView:nil];
-    NSWindow *window = [parentView window];
-    if (!window) return inWindow;
-    return [window convertRectToScreen:inWindow];
-}
 
 // Kept from an earlier port: 10.9 has no haptics hardware, so the manager
 // exists only to satisfy the bind.
@@ -117,16 +78,11 @@ STUB_CLASS(NSHapticFeedbackManager)
 // Appearance names 10.9 does not have. 10.9 ships only Aqua, Content and
 // LightContent -- no dark mode, no vibrancy.
 //
-// These keep their real values. Giving them Aqua's value instead makes
+// Recaulk supplies the real appearance names. Giving them Aqua's value instead makes
 // +appearanceNamed: return something, but it also makes every "is this the
 // dark appearance?" test succeed, because the running appearance really is
 // named NSAppearanceNameAqua. An app that asks then paints its dark palette
 // -- light text -- onto a light background, and the window renders blank.
-//
-// The nil is fixed where it actually arises, in +appearanceNamed:, below.
-NSString * const NSAppearanceNameDarkAqua = @"NSAppearanceNameDarkAqua";
-NSString * const NSAppearanceNameVibrantDark = @"NSAppearanceNameVibrantDark";
-NSString * const NSAppearanceNameVibrantLight = @"NSAppearanceNameVibrantLight";
 
 // +[NSAppearance appearanceNamed:] returns nil for a name this OS does not
 // know, and callers do not expect nil: it travels until something rejects it.
@@ -165,7 +121,8 @@ static void EHInstallAppearanceFallback(void) {
 @implementation NSFont (EHWeightedSystemFonts)
 
 + (NSFont *)systemFontOfSize:(CGFloat)size weight:(CGFloat)weight {
-    NSFont *font = (weight >= NSFontWeightSemibold)
+    // Keep the original cutoff for callers passing a literal 0.30.
+    NSFont *font = (weight >= 0.30)
                  ? [NSFont boldSystemFontOfSize:size]
                  : [NSFont systemFontOfSize:size];
     // systemFontOfSize: itself returns nil for a non-positive size, and a
@@ -205,20 +162,6 @@ static void EHInstallAppearanceFallback(void) {
 + (NSColor *)colorWithDisplayP3Red:(CGFloat)red green:(CGFloat)green
                               blue:(CGFloat)blue alpha:(CGFloat)alpha {
     return [NSColor colorWithSRGBRed:red green:green blue:blue alpha:alpha];
-}
-
-// 10.12. Built from the calibrated-HSB form 10.9 does have, then converted
-// into the requested space, which is exactly what the real one produces.
-+ (NSColor *)colorWithColorSpace:(NSColorSpace *)space
-                             hue:(CGFloat)hue
-                      saturation:(CGFloat)saturation
-                      brightness:(CGFloat)brightness
-                           alpha:(CGFloat)alpha {
-    NSColor *hsb = [NSColor colorWithCalibratedHue:hue saturation:saturation
-                                        brightness:brightness alpha:alpha];
-    if (!space) return hsb;
-    NSColor *converted = [hsb colorUsingColorSpace:space];
-    return converted ?: hsb;
 }
 
 @end
@@ -747,24 +690,6 @@ static void EHInstallStackViewHiddenHandling(void) {
     eh_original_stack_layout = (void (*)(id, SEL))previous;
 }
 
-// -[NSGraphicsContext CGContext], added in 10.10.
-//
-// 10.9 exposes the same object through -graphicsPort, typed void *. Code
-// written against the newer name gets nothing back here, and then draws into a
-// null context, which CoreGraphics reports once per call:
-//
-//   <Error>: CGContextDrawLinearGradient: invalid context 0x0. This is a
-//   serious error...
-//
-// Nothing crashes -- the drawing simply does not happen, so vector artwork and
-// gradients come out blank. The two are the same context; only the accessor is
-// new.
-@implementation NSGraphicsContext (EHCGContext)
-- (CGContextRef)CGContext {
-    return (CGContextRef)[self graphicsPort];
-}
-@end
-
 // ---- NSViewController lifecycle and containment (10.10) ----
 //
 // 10.9's NSViewController loads a view and stops there. Everything added in
@@ -1031,143 +956,6 @@ static void *const kEHMaximumNumberOfLines = (void *)&kEHMaximumNumberOfLines;
 - (BOOL)allowsWeakReference { return YES; }
 @end
 
-// ---- control convenience constructors (10.12) ----
-//
-// Callers build a control and lay it out in one expression:
-//
-//     [[NSTextField labelWithString:title] make].centerX.equalTo(self);
-//
-// Without these the class method is unimplemented, the expression starts from
-// nil, and the first field access off the resulting nil object faults.
-//
-// Each returns an autoreleased, sized-to-fit control configured the way the
-// documented constructor does.
-
-@implementation NSTextField (EHConvenienceConstructors)
-
-+ (instancetype)labelWithString:(NSString *)stringValue {
-    NSTextField *label = [[self alloc] initWithFrame:NSZeroRect];
-    [label setStringValue:stringValue ?: @""];
-    [label setEditable:NO];
-    [label setSelectable:NO];
-    [label setBezeled:NO];
-    [label setBordered:NO];
-    [label setDrawsBackground:NO];
-    [label setBackgroundColor:[NSColor clearColor]];
-    [label setTextColor:[NSColor controlTextColor]];
-    [label setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
-    [[label cell] setUsesSingleLineMode:YES];
-    [[label cell] setLineBreakMode:NSLineBreakByClipping];
-    [label sizeToFit];
-    return label;
-}
-
-+ (instancetype)wrappingLabelWithString:(NSString *)stringValue {
-    NSTextField *label = [self labelWithString:stringValue];
-    [label setSelectable:YES];
-    [[label cell] setUsesSingleLineMode:NO];
-    [[label cell] setLineBreakMode:NSLineBreakByWordWrapping];
-    [label sizeToFit];
-    return label;
-}
-
-+ (instancetype)labelWithAttributedString:(NSAttributedString *)attributedStringValue {
-    NSTextField *label = [self labelWithString:@""];
-    // The attributed string carries its own font, colour and wrapping, so the
-    // single-line clipping a plain label sets up would override it.
-    [[label cell] setUsesSingleLineMode:NO];
-    [[label cell] setLineBreakMode:NSLineBreakByWordWrapping];
-    if (attributedStringValue) [label setAttributedStringValue:attributedStringValue];
-    [label sizeToFit];
-    return label;
-}
-
-+ (instancetype)textFieldWithString:(NSString *)stringValue {
-    NSTextField *field = [[self alloc] initWithFrame:NSZeroRect];
-    [field setStringValue:stringValue ?: @""];
-    [field setEditable:YES];
-    [field setSelectable:YES];
-    [field setBezeled:YES];
-    [field setBezelStyle:NSTextFieldSquareBezel];
-    [field setDrawsBackground:YES];
-    [field setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
-    [field sizeToFit];
-    return field;
-}
-
-@end
-
-@implementation NSButton (EHConvenienceConstructors)
-
-+ (instancetype)buttonWithTitle:(NSString *)title target:(id)target action:(SEL)action {
-    NSButton *button = [[self alloc] initWithFrame:NSZeroRect];
-    [button setTitle:title ?: @""];
-    [button setBezelStyle:NSRoundedBezelStyle];
-    [button setButtonType:NSMomentaryPushInButton];
-    [button setTarget:target];
-    [button setAction:action];
-    [button sizeToFit];
-    return button;
-}
-
-+ (instancetype)buttonWithImage:(NSImage *)image target:(id)target action:(SEL)action {
-    NSButton *button = [[self alloc] initWithFrame:NSZeroRect];
-    [button setImage:image];
-    [button setBezelStyle:NSRoundedBezelStyle];
-    [button setButtonType:NSMomentaryPushInButton];
-    [button setTarget:target];
-    [button setAction:action];
-    [button sizeToFit];
-    return button;
-}
-
-+ (instancetype)buttonWithTitle:(NSString *)title
-                          image:(NSImage *)image
-                         target:(id)target
-                         action:(SEL)action {
-    NSButton *button = [self buttonWithTitle:title target:target action:action];
-    [button setImage:image];
-    [button sizeToFit];
-    return button;
-}
-
-+ (instancetype)checkboxWithTitle:(NSString *)title target:(id)target action:(SEL)action {
-    NSButton *button = [[self alloc] initWithFrame:NSZeroRect];
-    [button setTitle:title ?: @""];
-    [button setBezelStyle:NSRegularSquareBezelStyle];
-    [button setButtonType:NSSwitchButton];
-    [button setTarget:target];
-    [button setAction:action];
-    [button sizeToFit];
-    return button;
-}
-
-+ (instancetype)radioButtonWithTitle:(NSString *)title target:(id)target action:(SEL)action {
-    NSButton *button = [[self alloc] initWithFrame:NSZeroRect];
-    [button setTitle:title ?: @""];
-    [button setBezelStyle:NSRegularSquareBezelStyle];
-    [button setButtonType:NSRadioButton];
-    [button setTarget:target];
-    [button setAction:action];
-    [button sizeToFit];
-    return button;
-}
-
-@end
-
-@implementation NSImageView (EHConvenienceConstructors)
-
-+ (instancetype)imageViewWithImage:(NSImage *)image {
-    NSRect frame = NSZeroRect;
-    if (image) frame.size = [image size];
-    NSImageView *view = [[self alloc] initWithFrame:frame];
-    [view setImage:image];
-    [view setImageScaling:NSImageScaleProportionallyUpOrDown];
-    return view;
-}
-
-@end
-
 // ---- the application menu's settings item is named "Preferences" here ----
 //
 // Applications built against macOS 13 and later ship this item titled
@@ -1230,19 +1018,9 @@ static void EHInstallPreferencesMenuRename(void) {
                  object:nil];
 }
 
-// ---- NSTextField text layout and placeholder on the field (10.10) ----
-//
-// These moved up from the cell to the control. Code written against the newer
-// SDK sets them on the field, where they go unimplemented and the field keeps
-// wrapping, or shows no placeholder at all.
+// ---- NSTextField placeholders ----
 
 @implementation NSTextField (EHCellForwardedProperties)
-
-- (void)setLineBreakMode:(NSLineBreakMode)mode { [[self cell] setLineBreakMode:mode]; }
-- (NSLineBreakMode)lineBreakMode { return [[self cell] lineBreakMode]; }
-
-- (void)setUsesSingleLineMode:(BOOL)flag { [[self cell] setUsesSingleLineMode:flag]; }
-- (BOOL)usesSingleLineMode { return [[self cell] usesSingleLineMode]; }
 
 - (void)setPlaceholderString:(NSString *)placeholder {
     [[self cell] setPlaceholderString:placeholder];

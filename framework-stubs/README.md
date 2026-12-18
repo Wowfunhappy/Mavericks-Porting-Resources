@@ -42,11 +42,57 @@ link error. Put reusable implementations in Recaulk and add a behavior test.
 
 From the repo root with the Apple command-line tools and Python 2.7 or 3:
 
+    git submodule update --init recaulk
     sh build_recaulk.sh build
     bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
     bash framework-stubs/tests/wrappers.sh
 
+AppKit, AVFoundation, Foundation, CoreServices, CoreVideo, QuartzCore,
+VideoToolbox and the AuthenticationServices and UserNotifications stubs
+require the Recaulk build above. CoreServices and CoreVideo re-export their system frameworks and
+take all their additions from the archive.
+
+AppKit and AVFoundation use Recaulk for string constants. Check callers
+that compare or serialize the previous literals. The six Touch Bar image names
+now start with `NSTouchBar`, the decimal and disc markers include braces,
+and `AVCaptureDeviceTypeExternalUnknown` has the same string value as
+`AVCaptureDeviceTypeExternal`. These names do not add images or camera support.
+
+AuthenticationServices now uses `direct` for direct attestation and `required`
+for both required preferences. The classes remain stubs. These values come
+from the Intel comparison in Mavergreen/recaulk run 50256365601.
+
+AppKit uses Recaulk for the NSColor factory that accepts a color space,
+hue, saturation, brightness and alpha. Use an RGB space. Passing nil or
+a non-RGB space now raises NSInvalidArgumentException. The factory builds
+components directly in the requested space and preserves extended values.
+
+AppKit selects the four NSControl line break and single-line methods.
+NSTextField and other subclasses inherit them and keep any overrides.
+
+For CoreServices bundle lookup, pass a non-NULL identifier and inspect the
+error only on failure. Success now leaves the error slot untouched. A NULL
+identifier previously cleared the slot and now reports paramErr.
+
+Check CoreVideo callers that use NULL for unknown color codes. For example,
+the color primaries lookup now returns `ColorPrimaries#3` for code 3 and
+still returns NULL for 2.
+
 Set RECAULK_PREFIX to use an existing tree containing lib/librecaulk.a.
+AppKit and Foundation also need lib/librecaulk-objc.a from the same build.
+AppKit adds the missing NSGraphicsContext CGContext accessor, which returns
+the graphics port. It also supplies NSAccessibilityFrameInView and the
+NSTextField, NSButton and NSImageView convenience constructors. A nil view
+leaves the rectangle unchanged. Image views start with a zero frame and
+use the image size as their intrinsic size. If any constructor is already
+present on a class, Recaulk leaves that entire class's constructor group alone.
+
+The Foundation group adds missing NSString substring searches and NSLocale
+languageCode and countryCode methods. Existing methods take precedence.
+Both substring searches now return NO for an empty search string.
+Pass a non-nil string. On Mavericks, the new methods raise
+NSInvalidArgumentException for nil where the old category returned YES.
+
 Set PYTHON to select an interpreter. A standalone stub such as CryptoKit
 needs neither Recaulk nor a C++ archive. For the libc++ entry, also set
 LIBCXX_ARCHIVE to a Mavericks-targeted libc++.a. The optional filesystem

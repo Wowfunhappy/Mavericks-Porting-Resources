@@ -1,5 +1,7 @@
 {
   "AVFoundation": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.0.0", 
     "current_version": "2.0.0", 
     "framework": "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation", 
@@ -29,6 +31,16 @@
     ]
   }, 
   "AppKit": {
+    "recaulk_objc_roots": [
+      "___recaulk_objc_activate_color_hsb",
+      "___recaulk_objc_activate_control",
+      "___recaulk_objc_activate_graphics_port",
+      "___recaulk_objc_activate_text_field_factories",
+      "___recaulk_objc_activate_button_factories",
+      "___recaulk_objc_activate_image_view_factories"
+    ],
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "45.0.0", 
     "current_version": "2685.30.107", 
     "framework": "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit", 
@@ -95,6 +107,7 @@
     ]
   }, 
   "AuthenticationServices": {
+    "recaulk_constants": true,
     "compatibility_version": "1.0.0", 
     "constants": [
       "_ASAuthorizationPublicKeyCredentialAttestationKindDirect", 
@@ -234,15 +247,18 @@
     ]
   }, 
   "CoreServices": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.0.0", 
     "current_version": "1226.0.0", 
     "framework": "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices", 
     "kind": "wrapper", 
     "library": "libCoreServicesWrapper.dylib", 
     "link_frameworks": [
-      "CoreServices"
-    ], 
-    "source": "CoreServicesWrapper.m", 
+      "CoreServices",
+      "CoreFoundation"
+    ],
+    "source": null,
     "symbols": [
       "_LSCopyApplicationURLsForBundleIdentifier"
     ]
@@ -259,15 +275,18 @@
     ]
   }, 
   "CoreVideo": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.2.0", 
     "current_version": "726.2.0", 
     "framework": "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo", 
     "kind": "wrapper", 
     "library": "libCoreVideoWrapper.dylib", 
     "link_frameworks": [
-      "CoreVideo"
-    ], 
-    "source": "CoreVideoWrapper.m", 
+      "CoreVideo",
+      "CoreFoundation"
+    ],
+    "source": null,
     "symbols": [
       "_CVBufferCopyAttachments", 
       "_CVColorPrimariesGetStringForIntegerCodePoint", 
@@ -333,6 +352,11 @@
     ]
   }, 
   "Foundation": {
+    "recaulk_objc_roots": [
+      "___recaulk_objc_activate_foundation"
+    ],
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "300.0.0", 
     "current_version": "4201.0.0", 
     "framework": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation", 
@@ -434,6 +458,8 @@
     ]
   }, 
   "QuartzCore": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.2.0", 
     "current_version": "1193.49.3", 
     "framework": "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore", 
@@ -474,6 +500,7 @@
     ]
   }, 
   "UserNotifications": {
+    "recaulk_constants": true,
     "compatibility_version": "1.0.0", 
     "constants": [
       "_UNNotificationDefaultActionIdentifier", 
@@ -496,13 +523,11 @@
       "_OBJC_CLASS_$_UNUserNotificationCenter", 
       "_UNNotificationDefaultActionIdentifier", 
       "_UNNotificationDismissActionIdentifier"
-    ], 
-    "values": {
-      "UNNotificationDefaultActionIdentifier": "com.apple.UNNotificationDefaultActionIdentifier", 
-      "UNNotificationDismissActionIdentifier": "com.apple.UNNotificationDismissActionIdentifier"
-    }
+    ]
   }, 
   "VideoToolbox": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.0.0", 
     "current_version": "3290.6.5", 
     "framework": "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox", 
