@@ -85,6 +85,11 @@ def build(out, name, entry):
             args.extend([archive('recaulk-objc'), '-Wl,-unexported_symbol,___recaulk_objc_*'])
         for extra in entry.get('extra_archives', []):
             args.append(archive(extra))
+    elif entry.get('recaulk_constants'):
+        # Generated classes stay local. Only the declared data comes from Recaulk.
+        for symbol in entry['constants']:
+            args.extend(['-u', symbol])
+        args.append(archive('recaulk'))
     elif name == 'Network':
         frameworks = ['Foundation', 'SystemConfiguration']
     elif name == 'CryptoKit':

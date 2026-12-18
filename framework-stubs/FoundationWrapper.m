@@ -43,15 +43,7 @@ STUB_CLASS(NSDateComponentsFormatter)
 STUB_CLASS(NSPresentationIntent)
 STUB_CLASS(NSURLQueryItem)
 
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const NSPresentationIntentAttributeName = @"NSPresentationIntent";
-
 // ---- hand-written ----
-
-// Kept from an earlier port: a file-protection class that has no effect on
-// 10.9 (there is no data protection), but whose symbol binaries still bind.
-NSString * const NSFileProtectionComplete = @"NSFileProtectionComplete";
 
 // Assigning nil through a dictionary subscript.
 //

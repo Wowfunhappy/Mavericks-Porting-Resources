@@ -1032,19 +1032,9 @@ static void EHInstallPreferencesMenuRename(void) {
                  object:nil];
 }
 
-// ---- NSTextField text layout and placeholder on the field (10.10) ----
-//
-// These moved up from the cell to the control. Code written against the newer
-// SDK sets them on the field, where they go unimplemented and the field keeps
-// wrapping, or shows no placeholder at all.
+// ---- NSTextField placeholders ----
 
 @implementation NSTextField (EHCellForwardedProperties)
-
-- (void)setLineBreakMode:(NSLineBreakMode)mode { [[self cell] setLineBreakMode:mode]; }
-- (NSLineBreakMode)lineBreakMode { return [[self cell] lineBreakMode]; }
-
-- (void)setUsesSingleLineMode:(BOOL)flag { [[self cell] setUsesSingleLineMode:flag]; }
-- (BOOL)usesSingleLineMode { return [[self cell] usesSingleLineMode]; }
 
 - (void)setPlaceholderString:(NSString *)placeholder {
     [[self cell] setPlaceholderString:placeholder];

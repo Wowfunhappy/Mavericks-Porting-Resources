@@ -27,8 +27,11 @@ def check(directory, name):
     for key in ('compatibility', 'current'):
         actual = identity.split(key + ' version ')[1].split()[0]
         assert version(actual) == version(entry[key + '_version']), identity
-    assert any('cmd LC_REEXPORT_DYLIB' in c and
-               'name ' + entry['framework'] + ' (offset' in c for c in commands)
+    reexports = [c for c in commands if 'cmd LC_REEXPORT_DYLIB' in c]
+    if entry['kind'] == 'stub':
+        assert not reexports, reexports
+    else:
+        assert any('name ' + entry['framework'] + ' (offset' in c for c in reexports)
     exports = set(line.split()[-1] for line in read('nm', '-gU', path).splitlines()
                   if len(line.split()) >= 3)
     direct = set(entry['symbols'])
@@ -37,9 +40,13 @@ def check(directory, name):
         direct -= {'_objc_' + op + 'Weak' for op in
                    ('copy', 'destroy', 'init', 'load', 'move', 'store')}
         direct.remove('_objc_loadWeakRetained')
-    if name == 'AVFoundation':
+    if name in ('AVFoundation', 'QuartzCore') or entry['kind'] == 'stub':
         direct.update(s.replace('_OBJC_CLASS_$_', '_OBJC_METACLASS_$_')
                       for s in entry['symbols'] if s.startswith('_OBJC_CLASS_$_'))
+    if name == 'QuartzCore':
+        # The hand-written wrapper also exports this helper and its two ivars.
+        direct.update(('_OBJC_CLASS_$_EHLayerBacklinks', '_OBJC_METACLASS_$_EHLayerBacklinks',
+                       '_OBJC_IVAR_$_EHLayerBacklinks._layers', '_OBJC_IVAR_$_EHLayerBacklinks._owner'))
     if name in ('AppKit', 'Foundation'):
         # The hand-written sources also export Objective-C classes and metaclasses.
         assert direct <= exports, direct - exports

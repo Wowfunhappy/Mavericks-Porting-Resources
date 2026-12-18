@@ -43,12 +43,6 @@
 STUB_CLASS(CABackdropLayer)
 STUB_CLASS(CAMetalLayer)
 
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const kCACornerCurveCircular = @"circular";
-NSString * const kCACornerCurveContinuous = @"continuous";
-NSString * const kCAFilterDivideBlendMode = @"divideBlendMode";
-
 // ---- hand-written ----
 
 #import <QuartzCore/QuartzCore.h>

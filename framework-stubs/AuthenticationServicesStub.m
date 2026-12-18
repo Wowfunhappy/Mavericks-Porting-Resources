@@ -44,10 +44,3 @@ STUB_CLASS(ASCredentialIdentityStore)
 STUB_CLASS(ASCredentialServiceIdentifier)
 STUB_CLASS(ASPasswordCredentialIdentity)
 STUB_CLASS(ASWebAuthenticationSession)
-
-// Data constants. A caller may compare or log these, so where the real
-// value is known it is reproduced exactly; otherwise the symbol names
-// itself, which keeps it unique and greppable.
-NSString * const ASAuthorizationPublicKeyCredentialAttestationKindDirect = @"ASAuthorizationPublicKeyCredentialAttestationKindDirect";
-NSString * const ASAuthorizationPublicKeyCredentialResidentKeyPreferenceRequired = @"ASAuthorizationPublicKeyCredentialResidentKeyPreferenceRequired";
-NSString * const ASAuthorizationPublicKeyCredentialUserVerificationPreferenceRequired = @"ASAuthorizationPublicKeyCredentialUserVerificationPreferenceRequired";
