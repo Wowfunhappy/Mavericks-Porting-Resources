@@ -37,6 +37,9 @@ def check(directory, name):
         direct -= {'_objc_' + op + 'Weak' for op in
                    ('copy', 'destroy', 'init', 'load', 'move', 'store')}
         direct.remove('_objc_loadWeakRetained')
+    if name == 'AVFoundation':
+        direct.update(s.replace('_OBJC_CLASS_$_', '_OBJC_METACLASS_$_')
+                      for s in entry['symbols'] if s.startswith('_OBJC_CLASS_$_'))
     if name in ('AppKit', 'Foundation'):
         # The hand-written sources also export Objective-C classes and metaclasses.
         assert direct <= exports, direct - exports

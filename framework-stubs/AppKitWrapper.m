@@ -69,21 +69,6 @@ STUB_SUBCLASS(NSTabViewController, NSViewController)
 // NSVisualEffectView is implemented further down: it needs real properties
 // and a background, not a forwarding stub.
 
-// Data constants. Where the real value is documented it is reproduced
-// exactly, because callers compare and serialise these.
-NSString * const NSCollectionElementKindSectionFooter = @"UICollectionElementKindSectionFooter";
-NSString * const NSCollectionElementKindSectionHeader = @"UICollectionElementKindSectionHeader";
-NSString * const NSImageNameTouchBarCommunicationAudioTemplate = @"NSImageNameTouchBarCommunicationAudioTemplate";
-NSString * const NSImageNameTouchBarCommunicationVideoTemplate = @"NSImageNameTouchBarCommunicationVideoTemplate";
-NSString * const NSImageNameTouchBarPauseTemplate = @"NSImageNameTouchBarPauseTemplate";
-NSString * const NSImageNameTouchBarPlayTemplate = @"NSImageNameTouchBarPlayTemplate";
-NSString * const NSImageNameTouchBarRecordStopTemplate = @"NSImageNameTouchBarRecordStopTemplate";
-NSString * const NSImageNameTouchBarSearchTemplate = @"NSImageNameTouchBarSearchTemplate";
-NSString * const NSTextListMarkerDecimal = @"decimal";
-NSString * const NSTextListMarkerDisc = @"disc";
-NSString * const NSTouchBarItemIdentifierFlexibleSpace = @"NSTouchBarItemIdentifierFlexibleSpace";
-NSString * const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdentifierOtherItemsProxy";
-
 // ---- hand-written ----
 
 // Kept from an earlier port: 10.9 has no haptics hardware, so the manager

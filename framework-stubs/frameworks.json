@@ -1,5 +1,7 @@
 {
   "AVFoundation": {
+    "archive": "recaulk",
+    "require_symbols": true,
     "compatibility_version": "1.0.0", 
     "current_version": "2.0.0", 
     "framework": "/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation", 

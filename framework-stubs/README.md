@@ -46,9 +46,15 @@ From the repo root with the Apple command-line tools and Python 2.7 or 3:
     bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
     bash framework-stubs/tests/wrappers.sh
 
-AppKit, Foundation, CoreServices and CoreVideo require the Recaulk build
+AppKit, AVFoundation, Foundation, CoreServices and CoreVideo require the Recaulk build
 above. CoreServices and CoreVideo re-export their system frameworks and
 take all their additions from the archive.
+
+AppKit and AVFoundation use Recaulk for string constants. Check callers
+that compare or serialize the previous literals. The six Touch Bar image names
+now start with `NSTouchBar`, the decimal and disc markers include braces,
+and `AVCaptureDeviceTypeExternalUnknown` has the same string value as
+`AVCaptureDeviceTypeExternal`. These names do not add images or camera support.
 
 For CoreServices bundle lookup, pass a non-NULL identifier and inspect the
 error only on failure. Success now leaves the error slot untouched. A NULL
