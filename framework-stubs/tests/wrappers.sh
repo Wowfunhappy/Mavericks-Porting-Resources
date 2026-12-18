@@ -62,4 +62,6 @@ if [ -n "${LIBCXX_ARCHIVE:-}" ]; then
 else
     echo "SKIP libc++ (set LIBCXX_ARCHIVE)"
 fi
+bash "$build" "$tmp" AppKit
+bash "$tests/layout.sh" "$tmp/libAppKitWrapper.dylib"
 echo "wrapper tests passed"

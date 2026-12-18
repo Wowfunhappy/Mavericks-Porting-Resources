@@ -480,9 +480,23 @@ static NSView *EHConstraintItemView(id item) {
 }
 @synthesize eh_item = _item, eh_attribute = _attribute;
 
-+ (instancetype)eh_anchorForItem:(id)item attribute:(NSLayoutAttribute)attribute {
-    NSLayoutAnchor *anchor = [[self alloc] init];
-    if (anchor) { anchor->_item = item; anchor->_attribute = attribute; }
+// Cache by accessor because first and last baseline share the 10.9 attribute.
+// The caller owns the live anchor. Neither end of the cache keeps the other alive.
++ (instancetype)eh_anchorForItem:(id)item selector:(SEL)selector attribute:(NSLayoutAttribute)attribute {
+    static char key;
+    NSMapTable *anchors = objc_getAssociatedObject(item, &key);
+    if (!anchors) {
+        anchors = [NSMapTable strongToWeakObjectsMapTable];
+        objc_setAssociatedObject(item, &key, anchors, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    NSString *name = NSStringFromSelector(selector);
+    NSLayoutAnchor *anchor = [anchors objectForKey:name];
+    if (!anchor) {
+        anchor = [[self alloc] init];
+        anchor->_item = item;
+        anchor->_attribute = attribute;
+        [anchors setObject:anchor forKey:name];
+    }
     return anchor;
 }
 
@@ -567,53 +581,75 @@ static NSView *EHConstraintItemView(id item) {
         _backing = [[EHLayoutGuideView alloc] initWithFrame:NSZeroRect];
         [_backing setTranslatesAutoresizingMaskIntoConstraints:NO];
     }
+    // Legacy callers may add the resulting constraint directly to a view,
+    // bypassing setActive:. Attach the proxy when first needed as an item.
+    if (_owningView && !_backing.superview) [_owningView addSubview:_backing];
     return _backing;
 }
 
 - (void)setOwningView:(NSView *)view {
+    if (_owningView == view) return;
+    [_backing removeFromSuperview];
     _owningView = view;
-    NSView *backing = [self eh_backingView];
-    if (view && [backing superview] != view) [view addSubview:backing];
+    if (_backing && view) [view addSubview:_backing];
 }
 
 - (NSRect)frame { return _backing ? [_backing frame] : NSZeroRect; }
 
-- (NSLayoutXAxisAnchor *)leadingAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeLeading]; }
-- (NSLayoutXAxisAnchor *)trailingAnchor { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeTrailing]; }
-- (NSLayoutXAxisAnchor *)leftAnchor     { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeLeft]; }
-- (NSLayoutXAxisAnchor *)rightAnchor    { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeRight]; }
-- (NSLayoutYAxisAnchor *)topAnchor      { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeTop]; }
-- (NSLayoutYAxisAnchor *)bottomAnchor   { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeBottom]; }
-- (NSLayoutDimension *)widthAnchor      { return [NSLayoutDimension eh_anchorForItem:self attribute:NSLayoutAttributeWidth]; }
-- (NSLayoutDimension *)heightAnchor     { return [NSLayoutDimension eh_anchorForItem:self attribute:NSLayoutAttributeHeight]; }
-- (NSLayoutXAxisAnchor *)centerXAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeCenterX]; }
-- (NSLayoutYAxisAnchor *)centerYAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeCenterY]; }
+- (NSLayoutXAxisAnchor *)leadingAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeLeading]; }
+- (NSLayoutXAxisAnchor *)trailingAnchor { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeTrailing]; }
+- (NSLayoutXAxisAnchor *)leftAnchor     { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeLeft]; }
+- (NSLayoutXAxisAnchor *)rightAnchor    { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeRight]; }
+- (NSLayoutYAxisAnchor *)topAnchor      { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeTop]; }
+- (NSLayoutYAxisAnchor *)bottomAnchor   { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeBottom]; }
+- (NSLayoutDimension *)widthAnchor      { return [NSLayoutDimension eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeWidth]; }
+- (NSLayoutDimension *)heightAnchor     { return [NSLayoutDimension eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeHeight]; }
+- (NSLayoutXAxisAnchor *)centerXAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeCenterX]; }
+- (NSLayoutYAxisAnchor *)centerYAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeCenterY]; }
 @end
 
 // ---- anchors on NSView ----
 
 @implementation NSView (EHLayoutAnchors)
 
-- (NSLayoutXAxisAnchor *)leadingAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeLeading]; }
-- (NSLayoutXAxisAnchor *)trailingAnchor { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeTrailing]; }
-- (NSLayoutXAxisAnchor *)leftAnchor     { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeLeft]; }
-- (NSLayoutXAxisAnchor *)rightAnchor    { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeRight]; }
-- (NSLayoutYAxisAnchor *)topAnchor      { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeTop]; }
-- (NSLayoutYAxisAnchor *)bottomAnchor   { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeBottom]; }
-- (NSLayoutDimension *)widthAnchor      { return [NSLayoutDimension eh_anchorForItem:self attribute:NSLayoutAttributeWidth]; }
-- (NSLayoutDimension *)heightAnchor     { return [NSLayoutDimension eh_anchorForItem:self attribute:NSLayoutAttributeHeight]; }
-- (NSLayoutXAxisAnchor *)centerXAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeCenterX]; }
-- (NSLayoutYAxisAnchor *)centerYAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeCenterY]; }
+- (NSLayoutXAxisAnchor *)leadingAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeLeading]; }
+- (NSLayoutXAxisAnchor *)trailingAnchor { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeTrailing]; }
+- (NSLayoutXAxisAnchor *)leftAnchor     { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeLeft]; }
+- (NSLayoutXAxisAnchor *)rightAnchor    { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeRight]; }
+- (NSLayoutYAxisAnchor *)topAnchor      { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeTop]; }
+- (NSLayoutYAxisAnchor *)bottomAnchor   { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeBottom]; }
+- (NSLayoutDimension *)widthAnchor      { return [NSLayoutDimension eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeWidth]; }
+- (NSLayoutDimension *)heightAnchor     { return [NSLayoutDimension eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeHeight]; }
+- (NSLayoutXAxisAnchor *)centerXAnchor  { return [NSLayoutXAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeCenterX]; }
+- (NSLayoutYAxisAnchor *)centerYAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeCenterY]; }
 
 // 10.9 has one baseline attribute; first and last coincide for a single-line
 // view and differ only for multi-line text, where this is an approximation.
-- (NSLayoutYAxisAnchor *)firstBaselineAnchor { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeBaseline]; }
-- (NSLayoutYAxisAnchor *)lastBaselineAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self attribute:NSLayoutAttributeBaseline]; }
+- (NSLayoutYAxisAnchor *)firstBaselineAnchor { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeBaseline]; }
+- (NSLayoutYAxisAnchor *)lastBaselineAnchor  { return [NSLayoutYAxisAnchor eh_anchorForItem:self selector:_cmd attribute:NSLayoutAttributeBaseline]; }
 
-- (void)addLayoutGuide:(NSLayoutGuide *)guide { [guide setOwningView:self]; }
+static char EHLayoutGuidesKey;
+
+- (NSArray *)layoutGuides {
+    return [objc_getAssociatedObject(self, &EHLayoutGuidesKey) copy] ?: @[];
+}
+
+- (void)addLayoutGuide:(NSLayoutGuide *)guide {
+    NSMutableArray *guides = objc_getAssociatedObject(self, &EHLayoutGuidesKey);
+    if (!guides) {
+        guides = [NSMutableArray array];
+        objc_setAssociatedObject(self, &EHLayoutGuidesKey, guides, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    // Registration belongs to each view. Changing owningView only moves the proxy.
+    if ([guides indexOfObjectIdenticalTo:guide] == NSNotFound)
+        [guides addObject:guide];
+    guide.owningView = self;
+}
+
 - (void)removeLayoutGuide:(NSLayoutGuide *)guide {
-    [[guide eh_backingView] removeFromSuperview];
-    [guide setOwningView:nil];
+    NSMutableArray *guides = objc_getAssociatedObject(self, &EHLayoutGuidesKey);
+    if (guide.owningView == self) guide.owningView = nil;
+    [guides removeObjectIdenticalTo:guide];
 }
 
 // 10.14. There are no safe-area insets on 10.9 -- no notch, no rounded
@@ -644,37 +680,51 @@ static NSView *EHConstraintItemView(id item) {
 
 @implementation NSLayoutConstraint (EHActivation)
 
-// The real implementation installs a constraint on the closest view that
-// encloses both of its items; that is the view whose layout the constraint
-// belongs to.
+// Search the actual installation, including constraints added by hand to
+// an ancestor above the nearest common ancestor.
+static NSView *EHInstalledHost(NSLayoutConstraint *constraint) {
+    NSView *view = EHConstraintItemView([constraint firstItem]);
+    if (!view) view = EHConstraintItemView([constraint secondItem]);
+    for (; view; view = [view superview]) {
+        if ([[view constraints] indexOfObjectIdenticalTo:constraint] != NSNotFound)
+            return view;
+    }
+    return nil;
+}
+
+static NSView *EHLayoutOwner(NSView *item) {
+    if (![item isKindOfClass:[EHLayoutGuideView class]]) return item;
+    NSView *owner = [item superview];
+    if (!owner)
+        [NSException raise:NSInternalInconsistencyException format:@"Layout guide has no owning view"];
+    return owner;
+}
+
 static NSView *EHNearestCommonAncestor(NSView *a, NSView *b) {
     if (!a) return b;
     if (!b) return a;
     for (NSView *candidate = a; candidate; candidate = [candidate superview])
-        if ([b isDescendantOf:candidate]) return candidate;
-    return a;
+        if (candidate == b || [b isDescendantOf:candidate]) return candidate;
+    [NSException raise:NSGenericException format:@"The constraint items have no common ancestor"];
+    return nil;
 }
 
 - (void)setActive:(BOOL)active {
-    static const char hostKey;
-    NSView *first = EHConstraintItemView([self firstItem]);
-    NSView *second = EHConstraintItemView([self secondItem]);
-    if (active) {
-        NSView *host = EHNearestCommonAncestor(first, second);
-        if (!host) return;
-        objc_setAssociatedObject(self, &hostKey, host, OBJC_ASSOCIATION_ASSIGN);
+    NSView *installed = EHInstalledHost(self);
+    if (!active) {
+        [installed removeConstraint:self];
+    } else if (!installed) {
+        NSView *first = EHConstraintItemView([self firstItem]);
+        NSView *second = EHConstraintItemView([self secondItem]);
+        NSView *a = EHLayoutOwner(first);
+        NSView *b = EHLayoutOwner(second);
+        NSView *host = EHNearestCommonAncestor(a, b);
         [host addConstraint:self];
-    } else {
-        NSView *host = objc_getAssociatedObject(self, &hostKey);
-        if (!host) host = EHNearestCommonAncestor(first, second);
-        [host removeConstraint:self];
-        objc_setAssociatedObject(self, &hostKey, nil, OBJC_ASSOCIATION_ASSIGN);
     }
 }
 
 - (BOOL)isActive {
-    static const char hostKey;
-    return objc_getAssociatedObject(self, &hostKey) != nil;
+    return EHInstalledHost(self) != nil;
 }
 
 + (void)activateConstraints:(NSArray *)constraints {

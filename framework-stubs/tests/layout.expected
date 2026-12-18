@@ -1,0 +1,30 @@
+EDGE anchor same=1 axes=1 items=1 baselines=1
+EDGE single active=1 own=1
+EDGE single-off active=0 own=0
+EDGE legacy active=1 root=1
+EDGE legacy-off active=0 root=0
+EDGE pair active=1 nested=1
+EDGE detach active=0 nested=0
+EDGE move active=1 root=1
+EDGE unrelated exception=NSGenericException
+EDGE guide same=1 owner=1 count=1 extra=0
+EDGE guide-on active=1
+EDGE guide-root=1
+EDGE guide-off active=0 owner=0
+EDGE detached-guide exception=NSInternalInconsistencyException
+EDGE retained=1 owner=1
+EDGE released=1 owner-released=1
+EDGE cached=0
+EDGE anchor-retains=0 anchor=1
+EDGE moved a=0 b=1 owned=1 active=0
+EDGE reactivate=1 host=1
+EDGE setter a=0 b=1 owned=1 active=0
+EDGE manual active=1 host=1
+EDGE array active=1 host=1
+EDGE array-off active=0 host=0
+EDGE safe owner=1 same=1
+EDGE register a=1 b=1 owned=1
+EDGE unregister a=0 b=1 owned=0
+EDGE register a=1 b=1 owned=1
+EDGE unregister a=0 b=1 owned=0
+DIRECT owner=0 installed=0 subviews=0

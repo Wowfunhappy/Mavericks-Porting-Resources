@@ -27,6 +27,18 @@ Consumers repoint the binary's `LC_LOAD_DYLIB` at the stub/wrapper — placing i
 beside the binary and referencing `@loader_path/<lib>` keeps the path shorter
 than the `/System/...` one it replaces, so no header padding is needed.
 
+## AppKit layout on Mavericks
+
+A view holds its registered guides. A guide needs an invisible backing view
+when a constraint uses it, so inspecting the subviews of a constrained view
+can still reveal that extra view. Adding an unused guide leaves subviews
+alone. First and last baseline anchors are distinct but both use Mavericks’
+single baseline attribute.
+
+To compare activation, anchor identity and guide ownership, run
+`bash framework-stubs/tests/layout.sh path/to/libAppKitWrapper.dylib` on
+Mavericks. Omit the argument on a modern Mac to test native AppKit.
+
 ## Regenerating
 
 `frameworks.json` and the generated `*.m` come from scanning real binaries for
