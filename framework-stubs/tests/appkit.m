@@ -2,6 +2,16 @@
 #import <objc/runtime.h>
 #include <dlfcn.h>
 #include <stdio.h>
+#include <math.h>
+
+@interface NSColor (HSBClient)
++ (NSColor *)colorWithColorSpace:(NSColorSpace *)space hue:(CGFloat)h saturation:(CGFloat)s
+                      brightness:(CGFloat)v alpha:(CGFloat)a;
+@end
+
+static NSColor *existingHSB(id self, SEL cmd, NSColorSpace *space, CGFloat h, CGFloat s, CGFloat v, CGFloat a) {
+    return nil;
+}
 
 @interface NSGraphicsContext (GraphicsPort)
 - (CGContextRef)CGContext;
@@ -15,6 +25,10 @@ int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc < 2) return 2;
         BOOL custom = argc > 2;
+        SEL hsb = @selector(colorWithColorSpace:hue:saturation:brightness:alpha:);
+        if (custom && !class_addMethod(object_getClass([NSColor class]), hsb, (IMP)existingHSB,
+                                       "@56@0:8@16d24d32d40d48"))
+            return 2;
         SEL port = @selector(CGContext);
         Class cls = [NSGraphicsContext class];
         if (custom && !class_addMethod(cls, port, (IMP)existingPort, "^{CGContext=}16@0:8"))
@@ -33,6 +47,25 @@ int main(int argc, char **argv) {
         if (custom && [cls instanceMethodForSelector:port] != (IMP)existingPort) {
             fprintf(stderr, "AppKit wrapper replaced an existing CGContext method\n");
             return 1;
+        }
+        // Intel AppKit, Mavergreen/recaulk run 50286404502.
+        NSColorSpace *space = [NSColorSpace sRGBColorSpace];
+        NSColor *color = [NSColor colorWithColorSpace:space hue:.1 saturation:.8 brightness:.9 alpha:.7];
+        if (custom ? color != nil : !color || color.colorSpace != space ||
+            fabs(color.redComponent - .9) > 1e-8 || fabs(color.greenComponent - .612) > 1e-8 ||
+            fabs(color.blueComponent - .18) > 1e-8 || fabs(color.alphaComponent - .7) > 1e-8) {
+            fprintf(stderr, "Unexpected HSB color or existing implementation replaced\n");
+            return 1;
+        }
+        if (!custom) {
+            @try {
+                (void)[NSColor colorWithColorSpace:[NSColorSpace genericGrayColorSpace]
+                                               hue:0 saturation:1 brightness:1 alpha:1];
+                fprintf(stderr, "Expected a non-RGB space to be rejected\n");
+                return 1;
+            } @catch (NSException *ex) {
+                if (![ex.name isEqualToString:NSInvalidArgumentException]) return 1;
+            }
         }
         title = class_getInstanceMethod([NSTableColumn class], @selector(title));
         if ((title ? method_getImplementation(title) : NULL) != before) {

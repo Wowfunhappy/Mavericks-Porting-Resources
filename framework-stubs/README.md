@@ -42,6 +42,7 @@ link error. Put reusable implementations in Recaulk and add a behavior test.
 
 From the repo root with the Apple command-line tools and Python 2.7 or 3:
 
+    git submodule update --init recaulk
     sh build_recaulk.sh build
     bash framework-stubs/build_stubs.sh "my wrappers" Security IOKit libobjc.A.dylib
     bash framework-stubs/tests/wrappers.sh
@@ -60,6 +61,11 @@ and `AVCaptureDeviceTypeExternalUnknown` has the same string value as
 AuthenticationServices now uses `direct` for direct attestation and `required`
 for both required preferences. The classes remain stubs. These values come
 from the Intel comparison in Mavergreen/recaulk run 50256365601.
+
+AppKit uses Recaulk for the NSColor factory that accepts a color space,
+hue, saturation, brightness and alpha. Use an RGB space. Passing nil or
+a non-RGB space now raises NSInvalidArgumentException. The factory builds
+components directly in the requested space and preserves extended values.
 
 AppKit selects the four NSControl line break and single-line methods.
 NSTextField and other subclasses inherit them and keep any overrides.

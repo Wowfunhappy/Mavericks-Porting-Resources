@@ -59,6 +59,13 @@ grep -q '_ASAuthorizationPublicKeyCredentialAttestationKindDirect' "$tmp/error"
 if RECAULK_PREFIX="$tmp/stale" bash "$build" "$tmp/stale" UserNotifications 2>"$tmp/error"; then exit 1; fi
 grep -q '_UNNotificationDefaultActionIdentifier' "$tmp/error"
 
+# Simulate a current C archive paired with the previous Objective-C providers.
+cp "$prefix/lib/librecaulk.a" "$tmp/stale/lib/"
+ar -d "$tmp/stale/lib/librecaulk-objc.a" color-hsb.o
+ranlib "$tmp/stale/lib/librecaulk-objc.a"
+if RECAULK_PREFIX="$tmp/stale" bash "$build" "$tmp/stale" AppKit 2>"$tmp/error"; then exit 1; fi
+grep -q '___recaulk_objc_activate_color_hsb' "$tmp/error"
+
 clang "$tests/strings.c" -framework CoreFoundation -o "$tmp/strings"
 "$tmp/strings" "$tmp/libAppKitWrapper.dylib" "$tmp/libAVFoundationWrapper.dylib" \
     "$tmp/libFoundationWrapper.dylib" \

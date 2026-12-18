@@ -32,6 +32,7 @@
   }, 
   "AppKit": {
     "recaulk_objc_roots": [
+      "___recaulk_objc_activate_color_hsb",
       "___recaulk_objc_activate_control",
       "___recaulk_objc_activate_graphics_port",
       "___recaulk_objc_activate_text_field_factories",

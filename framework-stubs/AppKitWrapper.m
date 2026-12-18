@@ -164,20 +164,6 @@ static void EHInstallAppearanceFallback(void) {
     return [NSColor colorWithSRGBRed:red green:green blue:blue alpha:alpha];
 }
 
-// 10.12. Built from the calibrated-HSB form 10.9 does have, then converted
-// into the requested space, which is exactly what the real one produces.
-+ (NSColor *)colorWithColorSpace:(NSColorSpace *)space
-                             hue:(CGFloat)hue
-                      saturation:(CGFloat)saturation
-                      brightness:(CGFloat)brightness
-                           alpha:(CGFloat)alpha {
-    NSColor *hsb = [NSColor colorWithCalibratedHue:hue saturation:saturation
-                                        brightness:brightness alpha:alpha];
-    if (!space) return hsb;
-    NSColor *converted = [hsb colorUsingColorSpace:space];
-    return converted ?: hsb;
-}
-
 @end
 
 // NSStackView's arranged-subview API, added in 10.11.
