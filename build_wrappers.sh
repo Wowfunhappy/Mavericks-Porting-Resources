@@ -1,13 +1,32 @@
 #!/bin/bash
-set -e
-
-APP="Ex-Zodiac.app/Contents/MacOS"
-LEGACY_STATIC="/Users/Jonathan/Developer/Mavericks Porting Resources/mavericks-legacy-support/lib/libMavericksLegacySupport.a"
+# Historical app-specific recipe. Run only on a copy. See recipes/ex-zodiac.md.
+set -eu
+[ "$#" -le 1 ] || { echo "usage: $0 [Ex-Zodiac.app]" >&2; exit 2; }
+ROOT=$(cd "$(dirname "$0")" && pwd)
+DEST=$(cd "${1:-Ex-Zodiac.app}/Contents/MacOS" && pwd)
+[ -f "$DEST/Ex-Zodiac" ] && [ ! -L "$DEST/Ex-Zodiac" ] || {
+    echo "Expected a regular file at $DEST/Ex-Zodiac" >&2; exit 1
+}
+APP=$(mktemp -d "$DEST/.wrappers.XXXXXX")
+trap 'rm -rf "$APP"' EXIT
+cp -p "$DEST/Ex-Zodiac" "$APP/Ex-Zodiac"
+if [ -z "${LEGACY_STATIC:-}" ]; then
+    system=${SYSTEM_WRAPPER:-$ROOT/.mavergreen-work/libSystemWrapper.dylib}
+    [ -f "$system" ] || { echo "Run sh build_libsystem_wrapper.sh first" >&2; exit 1; }
+    otool -D "$system" | grep -Fxq '@loader_path/libSystemWrapper.dylib' || {
+        echo "Wrong install name in $system" >&2; exit 1
+    }
+    cp "$system" "$APP/libSystemWrapper.dylib"
+fi
+tool=${INSTALL_NAME_TOOL:-install_name_tool}
+if [ -z "${INSTALL_NAME_TOOL:-}" ] && [ -x /usr/local/bin/mp-install_name_tool ]; then
+    tool=/usr/local/bin/mp-install_name_tool
+fi
 
 echo "=== Building framework wrappers ==="
 
 # ── CoreGraphics wrapper ──
-cat > /tmp/cg_stubs.c << 'CEOF'
+cat > "$APP/cg_stubs.c" << 'CEOF'
 #include <CoreGraphics/CoreGraphics.h>
 #include <CoreFoundation/CoreFoundation.h>
 
@@ -35,7 +54,7 @@ const CFStringRef kCGColorSpaceITUR_709 = (CFStringRef)__builtin_constant_p("x")
 CEOF
 
 clang -dynamiclib -o "$APP/libCoreGraphicsWrapper.dylib" \
-  /tmp/cg_stubs.c \
+  "$APP/cg_stubs.c" \
   -Wl,-reexport_library,/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics \
   -install_name "@loader_path/libCoreGraphicsWrapper.dylib" \
   -compatibility_version 64.0.0 -current_version 1957.0.0 \
@@ -44,7 +63,7 @@ clang -dynamiclib -o "$APP/libCoreGraphicsWrapper.dylib" \
 echo "  CoreGraphics wrapper: OK"
 
 # ── QuartzCore wrapper ──
-cat > /tmp/qc_stubs.m << 'MEOF'
+cat > "$APP/qc_stubs.m" << 'MEOF'
 #import <QuartzCore/QuartzCore.h>
 @interface CAMetalLayer : CALayer
 @property (nonatomic) BOOL presentsWithTransaction;
@@ -87,16 +106,16 @@ cat > /tmp/qc_stubs.m << 'MEOF'
 MEOF
 
 clang -dynamiclib -o "$APP/libQuartzCoreWrapper.dylib" \
-  /tmp/qc_stubs.m \
+  "$APP/qc_stubs.m" \
   -Wl,-reexport_library,/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore \
   -install_name "@loader_path/libQuartzCoreWrapper.dylib" \
   -compatibility_version 1.2.0 -current_version 1193.18.35 \
-  -framework QuartzCore -framework Foundation \
+  -framework QuartzCore -framework Foundation -framework CoreGraphics \
   -Wno-deprecated-declarations 2>&1
 echo "  QuartzCore wrapper: OK"
 
 # ── AppKit wrapper ──
-cat > /tmp/appkit_stubs.m << 'MEOF'
+cat > "$APP/appkit_stubs.m" << 'MEOF'
 #import <Cocoa/Cocoa.h>
 
 /* NSString constants */
@@ -136,7 +155,7 @@ NSString *NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification_stub
 MEOF
 
 clang -dynamiclib -o "$APP/libAppKitWrapper.dylib" \
-  /tmp/appkit_stubs.m \
+  "$APP/appkit_stubs.m" \
   -Wl,-reexport_library,/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit \
   -install_name "@loader_path/libAppKitWrapper.dylib" \
   -compatibility_version 45.0.0 -current_version 2685.10.108 \
@@ -145,7 +164,7 @@ clang -dynamiclib -o "$APP/libAppKitWrapper.dylib" \
 echo "  AppKit wrapper: OK"
 
 # ── CoreVideo wrapper ──
-cat > /tmp/cv_stubs.c << 'CEOF'
+cat > "$APP/cv_stubs.c" << 'CEOF'
 #include <CoreVideo/CoreVideo.h>
 #include <Block.h>
 
@@ -179,7 +198,7 @@ CVReturn CVDisplayLinkSetOutputHandler(
 CEOF
 
 clang -dynamiclib -o "$APP/libCoreVideoWrapper.dylib" \
-  /tmp/cv_stubs.c \
+  "$APP/cv_stubs.c" \
   -Wl,-reexport_library,/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo \
   -install_name "@loader_path/libCoreVideoWrapper.dylib" \
   -compatibility_version 1.2.0 -current_version 706.46.5 \
@@ -188,7 +207,7 @@ clang -dynamiclib -o "$APP/libCoreVideoWrapper.dylib" \
 echo "  CoreVideo wrapper: OK"
 
 # ── CoreFoundation wrapper ──
-cat > /tmp/cf_stubs.c << 'CEOF'
+cat > "$APP/cf_stubs.c" << 'CEOF'
 #include <CoreFoundation/CoreFoundation.h>
 
 /* ___NSDictionary0__ singleton empty dict */
@@ -205,7 +224,7 @@ static void _init_cf_stubs(void) {
 CEOF
 
 clang -dynamiclib -o "$APP/libCoreFoundationWrapper.dylib" \
-  /tmp/cf_stubs.c \
+  "$APP/cf_stubs.c" \
   -Wl,-reexport_library,/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation \
   -install_name "@loader_path/libCoreFoundationWrapper.dylib" \
   -compatibility_version 150.0.0 -current_version 4040.1.255 \
@@ -213,21 +232,20 @@ clang -dynamiclib -o "$APP/libCoreFoundationWrapper.dylib" \
   -Wno-deprecated-declarations 2>&1
 echo "  CoreFoundation wrapper: OK"
 
-# ── libSystem wrapper (re-export + legacy support) ──
-# Force-loads MavericksLegacySupport (the single source of truth for 10.9
-# libSystem polyfills — includes the ulock/kevent/dlopen/write shims). Its
-# launchservices.o needs CoreServices at link time.
-clang -dynamiclib -o "$APP/libSystemWrapper.dylib" \
-  -Wl,-reexport_library,/usr/lib/libSystem.B.dylib \
-  -Wl,-force_load,"$LEGACY_STATIC" \
-  -install_name "@loader_path/libSystemWrapper.dylib" \
-  -compatibility_version 1.0.0 -current_version 1356.0.0 \
-  -framework CoreFoundation -framework Security -framework CoreVideo -framework CoreGraphics -framework CoreServices -lobjc \
-  -Wno-deprecated-declarations 2>&1
+# Preserve the original link option for ports with an archived library.
+if [ -n "${LEGACY_STATIC:-}" ]; then
+    clang -dynamiclib -o "$APP/libSystemWrapper.dylib" \
+      -Wl,-reexport_library,/usr/lib/libSystem.B.dylib \
+      -Xlinker -force_load -Xlinker "$LEGACY_STATIC" \
+      -install_name "@loader_path/libSystemWrapper.dylib" \
+      -compatibility_version 1.0.0 -current_version 1356.0.0 \
+      -framework CoreFoundation -framework Security -framework CoreVideo -framework CoreGraphics -framework CoreServices -lobjc \
+      -Wno-deprecated-declarations 2>&1
+fi
 echo "  libSystem wrapper: OK"
 
 # ── libc++ wrapper ──
-cat > /tmp/cxx_stubs.c << 'CEOF'
+cat > "$APP/cxx_stubs.c" << 'CEOF'
 #include <pthread.h>
 #include <stdlib.h>
 
@@ -263,7 +281,7 @@ void _ZdaPvm_impl(void *p, size_t s) { (void)s; free(p); }
 CEOF
 
 clang -dynamiclib -o "$APP/libcxxWrapper.dylib" \
-  /tmp/cxx_stubs.c \
+  "$APP/cxx_stubs.c" \
   -Wl,-reexport_library,/usr/lib/libc++.1.dylib \
   -install_name "@loader_path/libcxxWrapper.dylib" \
   -compatibility_version 1.0.0 -current_version 2000.63.0 \
@@ -271,7 +289,7 @@ clang -dynamiclib -o "$APP/libcxxWrapper.dylib" \
 echo "  libc++ wrapper: OK"
 
 # ── libobjc wrapper ──
-cat > /tmp/objc_stubs.c << 'CEOF'
+cat > "$APP/objc_stubs.c" << 'CEOF'
 #include <objc/objc.h>
 #include <objc/message.h>
 extern id objc_retainAutoreleasedReturnValue(id obj);
@@ -281,7 +299,7 @@ id objc_unsafeClaimAutoreleasedReturnValue(id obj) {
 CEOF
 
 clang -dynamiclib -o "$APP/libobjcWrapper.dylib" \
-  /tmp/objc_stubs.c \
+  "$APP/objc_stubs.c" \
   -Wl,-reexport_library,/usr/lib/libobjc.A.dylib \
   -install_name "@loader_path/libobjcWrapper.dylib" \
   -compatibility_version 1.0.0 -current_version 228.0.0 \
@@ -294,39 +312,49 @@ echo "=== Rewriting binary load commands ==="
 
 BINARY="$APP/Ex-Zodiac"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics" \
   "@loader_path/libCoreGraphicsWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore" \
   "@loader_path/libQuartzCoreWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit" \
   "@loader_path/libAppKitWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo" \
   "@loader_path/libCoreVideoWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" \
   "@loader_path/libCoreFoundationWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/usr/lib/libSystem.B.dylib" \
   "@loader_path/libSystemWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/usr/lib/libc++.1.dylib" \
   "@loader_path/libcxxWrapper.dylib" "$BINARY"
 
-/usr/local/bin/mp-install_name_tool -change \
+"$tool" -change \
   "/usr/lib/libobjc.A.dylib" \
   "@loader_path/libobjcWrapper.dylib" "$BINARY"
 
 echo "All load commands updated."
 echo ""
 echo "=== Verifying ==="
-otool -L "$BINARY" | head -20
+otool -L "$BINARY" >"$APP/loads"
+head -20 "$APP/loads"
+
+# Do not change the bundle contents until every rewrite has succeeded.
+for file in "$APP"/lib*Wrapper.dylib; do
+    lib=$(basename "$file")
+    grep -Fq "@loader_path/$lib " "$APP/loads" || { echo "Missing load for $lib" >&2; exit 1; }
+    [ ! -d "$DEST/$lib" ] || { echo "Unexpected directory $DEST/$lib" >&2; exit 1; }
+done
+for file in "$APP"/lib*Wrapper.dylib; do mv -f "$file" "$DEST/"; done
+mv -f "$BINARY" "$DEST/Ex-Zodiac"
