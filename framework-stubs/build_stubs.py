@@ -20,9 +20,9 @@ def definitions(listing):
 
 
 def archive(key):
-    if key == 'recaulk':
+    if key in ('recaulk', 'recaulk-objc'):
         prefix = os.environ.get('RECAULK_PREFIX', DEFAULT)
-        path = os.path.join(prefix, 'lib', 'librecaulk.a') if prefix else ''
+        path = os.path.join(prefix, 'lib', 'lib%s.a' % key) if prefix else ''
         hint = 'run sh build_recaulk.sh build at the repo root or set RECAULK_PREFIX'
     elif key == 'libc++':
         path = os.environ.get('LIBCXX_ARCHIVE', '')
@@ -55,12 +55,13 @@ def build(out, name, entry):
 
     source = entry.get('source', name + 'Stub.m')
     driver = 'clang'
-    if source.endswith('.cpp'):
-        driver = 'clang++'
-        args.append('-std=c++11')
-    elif source.endswith('.m') and entry.get('arc', True):
-        args.append('-fobjc-arc')
-    args.append(os.path.join(HERE, source))
+    if source is not None:
+        if source.endswith('.cpp'):
+            driver = 'clang++'
+            args.append('-std=c++11')
+        elif source.endswith('.m') and entry.get('arc', True):
+            args.append('-fobjc-arc')
+        args.append(os.path.join(HERE, source))
 
     frameworks = entry.get('link_frameworks', ['Foundation'])
     if kind == 'wrapper':
@@ -69,14 +70,26 @@ def build(out, name, entry):
             args.append('-Wl,-alias,%s,%s' % (original, alias))
         if entry.get('archive'):
             path = archive(entry['archive'])
-            # Request only members supplying declared names. Some names come
-            # from the real framework or the wrapper source instead.
-            have = definitions(subprocess.check_output(['nm', '-g', path]))
-            for symbol in sorted(have.intersection(entry['symbols'])):
+            # Force every required name to resolve even with a stale archive.
+            needed = set(entry['symbols'])
+            if not entry.get('require_symbols'):
+                have = definitions(subprocess.check_output(['nm', '-g', path]))
+                needed.intersection_update(have)
+            for symbol in sorted(needed):
                 args.extend(['-u', symbol])
             args.append(path)
+        if entry.get('recaulk_objc_roots'):
+            # Pull in only the selected groups and keep their helpers private.
+            for root in entry['recaulk_objc_roots']:
+                args.extend(['-u', root])
+            args.extend([archive('recaulk-objc'), '-Wl,-unexported_symbol,___recaulk_objc_*'])
         for extra in entry.get('extra_archives', []):
             args.append(archive(extra))
+    elif entry.get('recaulk_constants'):
+        # Generated classes stay local. Only the declared data comes from Recaulk.
+        for symbol in entry['constants']:
+            args.extend(['-u', symbol])
+        args.append(archive('recaulk'))
     elif name == 'Network':
         frameworks = ['Foundation', 'SystemConfiguration']
     elif name == 'CryptoKit':
